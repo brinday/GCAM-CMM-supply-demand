@@ -1,0 +1,160 @@
+"Mineral","region","percentile","P"
+"Cu","Africa_Eastern","90",4390.003291
+"Cu","Africa_Eastern","100",13170.009873
+"Cu","Africa_Northern","90",12452.67508
+"Cu","Africa_Northern","100",37358.02524
+"Cu","Africa_Southern","10",4447.598032
+"Cu","Africa_Southern","50",6481.609747
+"Cu","Africa_Southern","90",10911.95904
+"Cu","Africa_Southern","100",32735.87712
+"Cu","Africa_Western","10",3589.214293
+"Cu","Africa_Western","50",5631.815103
+"Cu","Africa_Western","90",8236.426066
+"Cu","Africa_Western","100",24709.278198
+"Cu","Argentina","90",132351.6988
+"Cu","Argentina","100",397055.0964
+"Cu","Australia_NZ","10",4928.247635
+"Cu","Australia_NZ","50",6670.55489
+"Cu","Australia_NZ","90",9738.16137
+"Cu","Australia_NZ","100",29214.48411
+"Cu","Brazil","10",4565.713183
+"Cu","Brazil","50",6850.484831
+"Cu","Brazil","90",14524.4696
+"Cu","Brazil","100",43573.4088
+"Cu","Canada","10",4871.165149
+"Cu","Canada","50",6829.770232
+"Cu","Canada","90",11981.48123
+"Cu","Canada","100",35944.44369
+"Cu","Central America and Caribbean","90",6414.915209
+"Cu","Central America and Caribbean","100",19244.745627
+"Cu","Central Asia","10",1530.384412
+"Cu","Central Asia","50",5701.518375
+"Cu","Central Asia","90",10131.92427
+"Cu","Central Asia","100",30395.77281
+"Cu","China","10",5781.834694
+"Cu","China","50",9927.385753
+"Cu","China","90",22060.67969
+"Cu","China","100",66182.03907
+"Cu","Colombia","90",7672.881288
+"Cu","Colombia","100",23018.643864
+"Cu","EU-12","10",5691.763269
+"Cu","EU-12","50",7297.43204
+"Cu","EU-12","90",7983.200349
+"Cu","EU-12","100",23949.601047
+"Cu","EU-15","10",3282.198557
+"Cu","EU-15","50",6393.781495
+"Cu","EU-15","90",10104.07745
+"Cu","EU-15","100",30312.23235
+"Cu","Europe_Non_EU","10",2987.665182
+"Cu","Europe_Non_EU","50",5961.313316
+"Cu","Europe_Non_EU","90",8860.614447
+"Cu","Europe_Non_EU","100",26581.843341
+"Cu","India","90",5795.89716
+"Cu","India","100",17387.69148
+"Cu","Indonesia","50",3383.086112
+"Cu","Indonesia","90",7044.574706
+"Cu","Indonesia","100",21133.724118
+"Cu","Mexico","10",2992.985033
+"Cu","Mexico","50",4141.464084
+"Cu","Mexico","90",52819.64063
+"Cu","Mexico","100",158458.92189
+"Cu","Middle East","10",4480.581563
+"Cu","Middle East","50",6983.226463
+"Cu","Middle East","90",8251.666617
+"Cu","Middle East","100",24754.999851
+"Cu","Russia","10",4479.73389
+"Cu","Russia","50",7802.02146
+"Cu","Russia","90",11809.6682
+"Cu","Russia","100",35429.0046
+"Cu","South Africa","90",2788.98306
+"Cu","South Africa","100",8366.94918
+"Cu","South America_Southern","10",3875.403836
+"Cu","South America_Southern","50",6065.39683
+"Cu","South America_Southern","90",9027.151321
+"Cu","South America_Southern","100",27081.453963
+"Cu","Southeast Asia","10",4673.161902
+"Cu","Southeast Asia","50",5510.394555
+"Cu","Southeast Asia","90",6868.860379
+"Cu","Southeast Asia","100",20606.581137
+"Cu","USA","10",6205.225923
+"Cu","USA","50",8309.177962
+"Cu","USA","90",11320.29468
+"Cu","USA","100",33960.88404
+"Li","Africa_Southern","90",7765.046834
+"Li","Africa_Southern","100",23295.140502
+"Li","Africa_Western","10",7938.697804
+"Li","Africa_Western","50",12751.31702
+"Li","Africa_Western","90",17018.70903
+"Li","Africa_Western","100",51056.12709
+"Li","Argentina","90",10359.06018
+"Li","Argentina","100",31077.18054
+"Li","Australia_NZ","10",9247.620503
+"Li","Australia_NZ","50",9985.867563
+"Li","Australia_NZ","90",12472.71888
+"Li","Australia_NZ","100",37418.15664
+"Li","Canada","90",19967.04077
+"Li","Canada","100",59901.12231
+"Li","China","10",7028.44327
+"Li","China","50",12049.50951
+"Li","China","90",14963.87465
+"Li","China","100",44891.62395
+"Li","EU-15","90",8572.688966
+"Li","EU-15","100",25718.066898
+"Li","Mexico","90",12019.95768
+"Li","Mexico","100",36059.87304
+"Li","South America_Southern","50",9963.350342
+"Li","South America_Southern","90",12970.33555
+"Li","South America_Southern","100",38911.00665
+"Li","USA","90",11790.93709
+"Li","USA","100",35372.81127
+"Ni","Africa_Eastern","90",14949.99489
+"Ni","Africa_Eastern","100",44849.98467
+"Ni","Africa_Southern","90",14857.5152
+"Ni","Africa_Southern","100",44572.5456
+"Ni","Australia_NZ","10",13077.03837
+"Ni","Australia_NZ","50",20108.83358
+"Ni","Australia_NZ","90",27119.87728
+"Ni","Australia_NZ","100",81359.63184
+"Ni","Brazil","10",14170.74122
+"Ni","Brazil","50",16477.20185
+"Ni","Brazil","90",20274.76541
+"Ni","Brazil","100",60824.29623
+"Ni","Canada","10",16973.4077
+"Ni","Canada","50",32499.38124
+"Ni","Canada","90",34398.04775
+"Ni","Canada","100",103194.14325
+"Ni","Central America and Caribbean","10",11186.05651
+"Ni","Central America and Caribbean","50",15734.33871
+"Ni","Central America and Caribbean","90",21586.76503
+"Ni","Central America and Caribbean","100",64760.29509
+"Ni","Central Asia","90",15662.10201
+"Ni","Central Asia","100",46986.30603
+"Ni","China","90",13779.71633
+"Ni","China","100",41339.14899
+"Ni","Colombia","90",12020.12997
+"Ni","Colombia","100",36060.38991
+"Ni","EU-15","90",24778.4216
+"Ni","EU-15","100",74335.2648
+"Ni","Europe_Non_EU","90",26647.1079
+"Ni","Europe_Non_EU","100",79941.3237
+"Ni","Indonesia","10",11186.05651
+"Ni","Indonesia","50",16785.58602
+"Ni","Indonesia","90",26673.79965
+"Ni","Indonesia","100",80021.39895
+"Ni","Russia","50",14055.39003
+"Ni","Russia","90",28593.31028
+"Ni","Russia","100",85779.93084
+"Ni","South America_Northern","90",12720.75098
+"Ni","South America_Northern","100",38162.25294
+"Ni","Southeast Asia","10",13487.21168
+"Ni","Southeast Asia","50",20553.85115
+"Ni","Southeast Asia","90",26673.79965
+"Ni","Southeast Asia","100",80021.39895
+"Ni","USA","90",14836.0784
+"Ni","USA","100",44508.2352
+"Li","Brazil","10",9611.894556
+"Li","Brazil","50",10699.99025
+"Li","Brazil","90",11901.16191
+"Li","Brazil","100",35703.48573
+"Li","EU-12","90",13012.76822
+"Li","EU-12","100",39038.30466

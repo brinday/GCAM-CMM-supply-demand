@@ -1,6 +1,6 @@
 # Program Name: generate_figures.R
 # Author: Brinda Yarlagadda
-# Date Last Updated: 9/1/2026
+# Date Last Updated: 11/10/2026
 
 # NOTE:
 # Install Rtools 4.4 to run this script: https://cran.r-project.org/bin/windows/Rtools/rtools44/rtools.html
@@ -309,9 +309,15 @@ prj_C <- loadProject("input/data/prj_03072026")
 prj_D <- loadProject("input/data/prj_03192026")
 prj_E <- loadProject("input/data/prj_04092026")
 
+prj_F <- loadProject("input/data/prj_08312026")
+prj_G <- loadProject("input/data/prj_09092026")
 
-prj <- c(prj_A, prj_C, prj_D) # most queries
+prj_H <- loadProject("input/data/prj_10122026")
+
+
+prj <- c(prj_A, prj_C, prj_D, prj_F, prj_G) # most queries
 prj2 <- c(prj_B, prj_E) # electricity/transport queries
+prj3 <- c(prj_H) # final energy query
 
 
 # COLORS, LABELS, LEVELS --------------------------------------------------
@@ -331,7 +337,7 @@ sector_blank_colors <- c(sector_colors,
 
 mine_stages <- c("Economic reserves associated with operating mines",
                  "Economic reserves associated with projects under development",
-                 "Physical resources not associated with any mining project")
+                 "Physical resources not yet deemed economic")
 
 
 vir_cols <- viridisLite::viridis(
@@ -364,15 +370,27 @@ elec_tech_colors <- c(
   "Hydro"           = "lightblue",  
   "Refined Liquids" = "#C92525", 
   "Solar PV"           = "#F4D03F", 
-  "Solar PV + Storage" = "#C9A72F",  
+  "Solar PV + Storage" = "#8C510A",  
   "Wind"            = "#5DADE2",  
-  "Wind + Storage"  = "#2E86C1",  
-  "Wind Offshore"   = "#1B4F72",  
+  "Wind + Storage"  = "#76C7C0",  
+  "Wind Offshore"   = "#5E4FA2",  
   "Nuclear"         = "#EF8E27",
   "Solar CSP"             = "#D4A017",  
   "Geothermal"      = "#8D6E63",  
   "Coal"            = "grey60",
   "Electricity generation" = "black"
+)
+
+final_ene_colors <- c(
+  "biomass" = "#00931D",
+  "coal" = "grey60",
+  "district heat" = "#D45087",
+  "electricity" = "#1F78B4",
+  "gas" = "#A569BD",
+  "hydrogen" = "#FEE08B",
+  "refined liquids" = "#C92525",
+  "solar" = "#F4D03F",
+  "traditional biomass" = "#A6D854"
 )
 
 trn_tech_colors <- c(
@@ -461,26 +479,37 @@ SCENARIO_order <- c("01272026_UnlimitSupply_BR",
                      "03192026_His_constrSupply_highDemand",
                      "03192026_His_constrSupply_SS_highDemand",
                      "03192026_His_constrSupply_shortLT_highDemand",
-                     "03192026_His_constrSupply_SS_shortLT_highDemand"
+                     "03192026_His_constrSupply_SS_shortLT_highDemand",
+                    
+                     "08312026_His_constrSupply_static_2021",
+                     "08312026_His_constrSupply_static_2075",
+                     "09022026_His_constrSupply_even_shorterLT_BR",
+                     "09022026_His_constrSupply_EnR_highDemand",
+                     "09092026_His_constrSupply_BR_75_costs"
 )
 
 
 SCENARIO_labels <- c("01272026_UnlimitSupply_BR" = "Unconstrained supply",
                      "01272026_UnlimitSupply_EnR" = "Unconstrained supply: Increased recycling",
                      "01272026_His_constrSupply_BR_noTC" = "Reference",
-                     "01272026_His_constrSupply_BR_SS_noTC" = "Steady-state supply",
+                     "01272026_His_constrSupply_BR_SS_noTC" = "New resources",
                      "01272026_His_constrSupply_BR_shortLT_noTC" = "Short lead times",
-                     "01272026_His_constrSupply_BR_SS_shortLT_noTC" = "Steady-state supply: Short lead times",
+                     "01272026_His_constrSupply_BR_SS_shortLT_noTC" = "New resources: Short lead times",
                      "01272026_His_constrSupply_EnR_noTC" = "Increased recycling",
-                     "01272026_His_constrSupply_EnR_SS_noTC" = "Steady-state supply: Increased recycling",
+                     "01272026_His_constrSupply_EnR_SS_noTC" = "New resources: Increased recycling",
                      "01272026_His_constrSupply_EnR_shortLT_noTC" = "Short lead times + Increased recycling",
-                     "01272026_His_constrSupply_EnR_SS_shortLT_noTC" = "Steady-state supply: Short lead times + Increased recycling",
+                     "01272026_His_constrSupply_EnR_SS_shortLT_noTC" = "New resources: Short lead times + Increased recycling",
                      "03192026_UnlimitSupply_highDemand" = "Unconstrained supply: High EV demand",
                      "03192026_His_constrSupply_highDemand" = "High EV demand",
-                     "03192026_His_constrSupply_SS_highDemand" = "Steady-state supply: High EV demand",
+                     "03192026_His_constrSupply_SS_highDemand" = "New resources: High EV demand",
                      "03192026_His_constrSupply_shortLT_highDemand" = "Short lead times + High EV demand",
-                     "03192026_His_constrSupply_SS_shortLT_highDemand" = "Steady-state supply: Short lead times + High EV demand"
-                     )
+                     "03192026_His_constrSupply_SS_shortLT_highDemand" = "New resources: Short lead times + High EV demand",
+                     
+                     "08312026_His_constrSupply_static_2021" =  "Static at 2021 levels",
+                     "08312026_His_constrSupply_static_2075" = "Static at 2075 levels",
+                     "09022026_His_constrSupply_even_shorterLT_BR" = "Shorter lead times",
+                     "09022026_His_constrSupply_EnR_highDemand" = "Increased recycling + High EV demand",
+                     "09092026_His_constrSupply_BR_75_costs" = "25% lower extraction costs")
 
 SCENARIO_constrained <- c("01272026_His_constrSupply_BR_noTC",
                           "01272026_His_constrSupply_BR_SS_noTC",
@@ -524,6 +553,8 @@ SCENARIOS_shortLT <- c("01272026_His_constrSupply_BR_shortLT_noTC",
                        "03192026_His_constrSupply_shortLT_highDemand",
                        "03192026_His_constrSupply_SS_shortLT_highDemand")
 
+SCENARIOS_shorterLT <- c("09022026_His_constrSupply_even_shorterLT_BR")
+
 SCENARIOS_SS <- c("01272026_His_constrSupply_BR_SS_noTC",
                   "01272026_His_constrSupply_BR_SS_shortLT_noTC",
                   "01272026_His_constrSupply_EnR_SS_noTC",
@@ -560,7 +591,14 @@ SCENARIO_colors <- c("01272026_UnlimitSupply_BR" = "black",
                      "03192026_His_constrSupply_highDemand" =  "#C51B7D",
                      "03192026_His_constrSupply_SS_highDemand" =  "#1F77B4",
                      "03192026_His_constrSupply_shortLT_highDemand" = "#E6A600",
-                     "03192026_His_constrSupply_SS_shortLT_highDemand" = "#2CA02C")
+                     "03192026_His_constrSupply_SS_shortLT_highDemand" = "#2CA02C",
+                     
+                     "08312026_His_constrSupply_static_2021" = "#8B5FBF",
+                     "08312026_His_constrSupply_static_2075" = "#1B9E77",
+                     "09022026_His_constrSupply_even_shorterLT_BR" = "#5DADE2",
+                     "09092026_His_constrSupply_BR_75_costs" = "#FDB462", 
+                     
+                     "09022026_His_constrSupply_EnR_highDemand" = "#C51B7D")
 
 
 supply_lead_combined_colors <- c("Average lead times Steady-state constrained supply" ="#1F77B4",
@@ -586,7 +624,11 @@ SCENARIO_lines <- c("01272026_UnlimitSupply_BR" = "solid",
                     "03192026_His_constrSupply_highDemand" = "dashed",
                     "03192026_His_constrSupply_SS_highDemand" = "dashed",
                     "03192026_His_constrSupply_shortLT_highDemand" = "dashed",
-                    "03192026_His_constrSupply_SS_shortLT_highDemand" = "dashed")
+                    "03192026_His_constrSupply_SS_shortLT_highDemand" = "dashed",
+                    
+                    "08312026_His_constrSupply_static_2021" = "solid",
+                    "08312026_His_constrSupply_static_2075" = "solid",
+                    "09022026_His_constrSupply_EnR_highDemand" = "dotdash")
 
 SCENARIO_lines_2 <- c("01272026_UnlimitSupply_BR" = "solid",
                       "01272026_His_constrSupply_BR_noTC" = "solid",
@@ -1107,7 +1149,9 @@ make_mineral_map <- function(mineral_name) {
                                            linewidth = 0.3),
       legend.position       = "bottom",
       legend.title          = element_text(size = 9, face = "bold"),
-      legend.text           = element_text(size = 9)
+      legend.text           = element_text(size = 9),
+      text = element_text(size = 16),
+      strip.text = element_text(size = 16)
     )
 }
 
@@ -1117,13 +1161,13 @@ map_list <- lapply(names(minerals), make_mineral_map)
 
 Fig1a <- wrap_plots(map_list, nrow = 2, guides = "keep")
 
-ggsave(
-  filename = file.path(PLOT_FOLDER, "Fig1a.png"),
-  plot = Fig1a,
-  width = 9,
-  height = 6,
-  dpi = 300
-)
+# ggsave(
+#   filename = file.path(PLOT_FOLDER, "Fig1a.png"),
+#   plot = Fig1a,
+#   width = 9,
+#   height = 6,
+#   dpi = 300
+# )
 
 
 # FIGURE 1B: CUMULATIVE COST STACKED BAR BY REGION  -----------------------------------
@@ -1202,15 +1246,15 @@ Fig1b <-
   labs(x = "", y = "trillion 2025$")
 
 
-ggsave(paste0(PLOT_FOLDER,"Fig1b.png", sep = ""),width=9, height=3, units="in")
+# ggsave(paste0(PLOT_FOLDER,"Fig1b.png", sep = ""),width=9, height=3, units="in")
 
 # FIGURE 1A + 1B ---------------------------------------------------------------
 
 # patch titles onto each panel 
-map_list[[1]] <- map_list[[1]] + labs(title = "A. Copper production in 2050")
-map_list[[2]] <- map_list[[2]] + labs(title = "B. Lithium production in 2050")
-map_list[[3]] <- map_list[[3]] + labs(title = "C. Nickel production in 2050")
-Fig1b         <- Fig1b         + labs(title = "D. Committed extraction costs")
+map_list[[1]] <- map_list[[1]] + labs(title = "Copper production in 2050")
+map_list[[2]] <- map_list[[2]] + labs(title = "Lithium production in 2050")
+map_list[[3]] <- map_list[[3]] + labs(title = "Nickel production in 2050")
+Fig1b         <- Fig1b         + labs(title = "Total cost of committed production reserves")
 
 
 Fig1 <- ((map_list[[1]] | map_list[[2]]) /
@@ -1219,8 +1263,9 @@ Fig1 <- ((map_list[[1]] | map_list[[2]]) /
              guides  = "keep",
              widths  = c(1, 1),
              heights = c(1, 1)
-           )) & 
-  theme(plot.title = element_text(size = 15))
+           )) +
+           plot_annotation(tag_levels = "A") &
+           theme(plot.tag = element_text(size = 15))
 
 ggsave(
   filename = file.path(PLOT_FOLDER, "Fig1.png"),
@@ -1249,6 +1294,13 @@ global_sector_demand <- mineral_inputs_tech %>%
   filter(year <= 2100) %>%
   rename(sector = sector0) %>%
   mutate(sector = factor(sector, levels = sector_levels))
+
+global_cleantech_demand <- mineral_inputs_tech %>%
+  left_join(mineral_demand_tech_mapping, by = c("sector", "subsector", "technology")) %>%
+  group_by(Units, scenario, sector_cleantech, year, input) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  filter(year <= 2100) 
+
 
 global_total_demand <- global_sector_demand %>%
   group_by(scenario, input, year) %>%
@@ -1564,15 +1616,15 @@ fig4a <-
   scale_y_continuous(limits = c(0, NA))+
   scale_color_manual(labels = SCENARIO_labels, name = "Scenario", values = SCENARIO_colors)+
   scale_linetype_manual(labels = SCENARIO_labels, name = "Scenario", values = SCENARIO_lines)+
-  scale_fill_manual(values = supply_lead_combined_colors, name = "Scenario", labels = c("Average lead times Baseline constrained supply" = "Baseline constrained supply scenarios",
-                                                                              "Average lead times Steady-state constrained supply" = "Steady-state constrained supply scenarios"))+
+  scale_fill_manual(values = supply_lead_combined_colors, name = "Scenario", labels = c("Average lead times Baseline constrained supply" = "Current resources scenarios",
+                                                                              "Average lead times Steady-state constrained supply" = "New resources scenarios"))+
   labs(y = "Mt/yr", x = "")
 
 
 
 
 
-# FIGURE 4B: GLOBAL CUMULATIVE MINERAL PRODUCTIONB (LINES/RIBBON) - BASELINE, STEADY-STATE (MAX PROD POTENTIAL VS MODEL RESOLVED) ----------------------------------------------------------------
+# FIGURE 4B: GLOBAL COMMITTED PRODUCTION RESERVES (LINES/RIBBON) - BASELINE, STEADY-STATE (MAX PROD POTENTIAL VS MODEL RESOLVED) ----------------------------------------------------------------
 
 # query gives available by grade, let's add up all
 res_avail <- getQuery(prj, "resource supply curves") %>%
@@ -1600,10 +1652,9 @@ global_res_avail_total <- res_avail_total %>%
   mutate(scenario = "Maximum production potential") %>%
   mutate(supply_lead_combined = paste(lead_times, supply_factor))
 
-
+# Note, res_cum_prod (as queried, is giving us additions to reserves over time = committed production reserves)
 res_cum_prod <- getQuery(prj, "resource cumulative production") %>%
   filter(resource %in% c("copper", "lithium", "nickel"))
-
 
 global_total_cum_res_prod <- res_cum_prod %>%
   filter(scenario %in% SCENARIO_order) %>%
@@ -1617,6 +1668,21 @@ global_total_cum_res_prod <- res_cum_prod %>%
   mutate(lead_times = if_else(str_detect(scenario, "shortLT"), "Short lead times", "Average lead times")) %>%
   mutate(demand_factor = if_else(demand_factor == "03122026_His_constrSupply_highDemand", "03072026_His_constrSupply_highDemand", demand_factor)) %>%
   mutate(supply_lead_combined = paste(lead_times, supply_factor))
+
+
+# TABLE S2: SUPPLY AVAILABILITY SLOPE ------------------------------------------------
+
+supply_avail_slope <- global_res_avail_total %>%
+  filter(year >= 2021, year <= 2075) %>%
+  mutate(period = ifelse(year < 2040, "before_2040", "from_2040")) %>%
+  group_by(scenario, resource, period, supply_factor, demand_factor, lead_times, supply_lead_combined) %>%
+  dplyr::summarise(slope = if (n() >= 2) coef(lm(value ~ year))[2] else NA_real_) %>%
+  ungroup() %>%
+  pivot_wider(names_from = period, values_from = slope,
+              names_prefix = "slope_")
+  
+# FIG 4B PLOT -------------------------------------------------------------
+
 
 
 Fig4b <-
@@ -1646,13 +1712,13 @@ Fig4b <-
   ) +
   geom_hline(yintercept = 0, color = "black", linetype = 2) +
   facet_grid(resource~supply_lead_combined, scales = "free_y",
-             labeller = labeller(supply_lead_combined = function(x) stringr::str_wrap((labels = c("Average lead times Baseline constrained supply" = "Baseline constrained supply",
-                                                                                                  "Average lead times Steady-state constrained supply" = "Steady-state constrained supply")), width = 12)) ) +
+             labeller = labeller(supply_lead_combined = function(x) stringr::str_wrap((labels = c("Average lead times Baseline constrained supply" = "Current resources",
+                                                                                                  "Average lead times Steady-state constrained supply" = "New resources")), width = 12)) ) +
   scale_color_manual(name = "",
                      values = c(SCENARIO_colors, "Maximum production potential" = "black"),
                      labels = c(SCENARIO_labels, "Maximum production potential" = "Maximum production potential"))+
-  scale_fill_manual(values = supply_lead_combined_colors, name = "Scenario", labels = c("Average lead times Baseline constrained supply" = "Baseline constrained supply scenarios",
-                                                                                        "Average lead times Steady-state constrained supply" = "Steady-state constrained supply scenarios"))+
+  scale_fill_manual(values = supply_lead_combined_colors, name = "Scenario", labels = c("Average lead times Baseline constrained supply" = "Current resources scenarios",
+                                                                                        "Average lead times Steady-state constrained supply" = "New resources scenarios"))+
   theme_bw() +
   theme(
     text = element_text(size = 16),
@@ -1687,8 +1753,6 @@ ggsave(paste0(PLOT_FOLDER,"Fig4.png", sep = ""),width=12, height=7, units="in")
 
 
 # FIGURE 5: PRICES --------------------------------------------------------
-
-
 # FIGURE 5 MINERAL PRICES -----------------------------------------------
 SCENARIO_order <- c("01272026_UnlimitSupply_BR",
   "01272026_His_constrSupply_BR_noTC",
@@ -1733,7 +1797,7 @@ GloConsPriceRelDiff <- GloConsPrice %>%
   
 
 
-# FIGURE 5 ELECTRICITY PRICES -------------------------------------------
+# FIGURE 5 ELECTRICITY COSTS -------------------------------------------
 
 PricesMkt <- getQuery(prj, "prices of all markets")
 
@@ -2116,7 +2180,7 @@ PricesAllElecGloRelDiff <- bind_rows(PricesElecGloRelDiff,
                                      PricesNucGloRelDiff)
 
 
-# FIGURE 5 TRANSPORTATION SERVICE OUTPUT PRICE -------------------------------------
+# FIGURE 5 TRANSPORTATION SERVICE OUTPUT COSTS -------------------------------------
 
 TrnServPrices <- getQuery(prj_E, "costs of transport techs")
 
@@ -2285,7 +2349,7 @@ SCENARIO_order <- c("01272026_UnlimitSupply_BR",
                     "03192026_His_constrSupply_shortLT_highDemand")
 #"01272026_His_constrSupply_EnR_SS_shortLT_noTC")
 
-
+GloConsPriceRelDiff_plot <- filter(GloConsPriceRelDiff, scenario.diff %in% SCENARIO_order)
 
 Fig5a_alt <-
   ggplot() +
@@ -2294,12 +2358,13 @@ Fig5a_alt <-
       filter(scenario.diff %in% c(SCENARIO_ref,
                                   SCENARIO_ref_shortLT,
                                   SCENARIO_ref_hiEVD,
-                                  SCENARIO_ref_EnR), scenario.diff != SCENARIO_ref_unconstrained,
+                                  SCENARIO_ref_EnR),
+             scenario.diff != SCENARIO_ref_unconstrained,
              year >= 2021, year <= 2075) %>%
-      group_by(year, sector) %>%
+      group_by(year, sector, .drop = TRUE) %>%        # <-- ensure empty groups are dropped
       summarise(
-        ymin = min(value, na.rm = TRUE),
-        ymax = max(value, na.rm = TRUE),
+        ymin = min(value),
+        ymax = max(value),
         .groups = "drop"
       ),
     aes(x = year, ymin = ymin, ymax = ymax,
@@ -2330,10 +2395,12 @@ Fig5a_alt <-
     legend.position = "right",
     legend.key.width = unit(1, "cm")
   ) +
-  labs(x = "", y = "Relative change \n (1=Unconstrained supply)", title = "Mineral commodity prices \nBaseline constrained supply scenarios") +
+  labs(x = "", y = "Relative change \n (1=Unconstrained supply)", title = "Mineral commodity prices \nCurrent resources scenarios") +
   guides(color = "none", 
          fill = "none",
          linetype = "none")
+
+
 
 
 SCENARIO_order <- c("01272026_UnlimitSupply_BR",
@@ -2429,7 +2496,7 @@ FigS9 <-
     legend.position = "right",
     legend.key.width = unit(1, "cm")
   ) +
-  labs(x = "", y = "Relative change \n (1=Unconstrained supply)", title = "Mineral commodity prices \nSteady-state constrained supply scenarios") +
+  labs(x = "", y = "Relative change \n (1=Unconstrained supply)", title = "Mineral commodity prices \nNew resources scenarios") +
   guides(fill = "none",
          color = "none",
          linetype = "none")
@@ -2437,7 +2504,8 @@ FigS9 <-
 
 
 
-# FIGURE 5C ELECTRICITY PRICES PLOT ---------------------------------------
+
+# FIGURE 5C ELECTRICITY COSTS PLOT ---------------------------------------
 
 
  Fig5b_alt <-
@@ -2465,10 +2533,10 @@ FigS9 <-
     legend.position = "none",
     legend.key.width = unit(1, "cm")
   ) +
-  labs(x = "", y = "Relative change \n (1=Unconstrained supply)", title = "Electricity generation prices") 
+  labs(x = "", y = "Relative change \n (1=Unconstrained supply)", title = "Electricity generation costs") 
 
 
-# FIGURE 5D: TRANSPORT PRICES PLOT ---------------------------------------
+# FIGURE 5D: TRANSPORT COSTS PLOT ---------------------------------------
 
 
 Fig5c_alt <-
@@ -2499,7 +2567,7 @@ Fig5c_alt <-
     legend.position = "none",
     legend.key.width = unit(1, "cm")
   ) +
-  labs(x = "", y = "Relative change \n (1=Unconstrained supply)", title = "4W LDV prices") 
+  labs(x = "", y = "Relative change \n (1=Unconstrained supply)", title = "4W LDV costs") 
 
 
 
@@ -2519,6 +2587,11 @@ TotalElecGen <- ElecGenSubsector %>%
   filter(year >= 2021) %>%
   ungroup() %>%
   mutate(technology0 = "Electricity generation")
+
+ElecGenShare <- ElecGenSubsector %>%
+  left_join(TotalElecGen, by = c("Units", "scenario", "year"),
+            suffix = c(".gen", ".total")) %>%
+  mutate(share = value.gen/value.total)
 
 RelElecGenSubsectorDiff <- rel_diff_from_scen(bind_rows(ElecGenSubsector, TotalElecGen),
                                               ref_scenario = SCENARIO_ref_unconstrained,
@@ -2636,9 +2709,61 @@ Fig5alt <- (row1 / plot_spacer() / row2 / row3) +
   )
 
 
-ggsave(paste0(PLOT_FOLDER,"Fig5.png", sep = ""),width=15, height=17, units="in")
+ggsave(paste0(PLOT_FOLDER,"Fig5.png", sep = ""),width=16, height=17, units="in")
 
 # SUPPLEMENTARY RESULTS FIGURES ----------------------------------- ---------------------------------------------------
+
+
+
+# CUMULATIVE PRODUCTION CALCULATION -----------------------------------
+
+gcam_years <- c(MODEL_BASE_YEARS, MODEL_FUTURE_YEARS)
+
+timestep_lookup <- data.table(
+  year = gcam_years,
+  timestep = c(diff(gcam_years), 5)  # last one assumed
+)
+
+# Step 1: Calculate period_prod per vintage (no complete/fill needed)
+res_prod_tech_vintage_period_prod <- res_prod_tech_vintage %>%
+  left_join(timestep_lookup, by = "year") %>%
+  arrange(scenario, region, resource, subresource, technology, vintage, year) %>%
+  group_by(scenario, region, resource, subresource, technology, vintage) %>%
+  mutate(
+    prev_value = lag(value),
+    period_prod = if_else(
+      year == vintage,
+      value * timestep,
+      0.5 * (prev_value + value) * timestep
+    )
+  ) %>%
+  ungroup() %>%
+  select(-prev_value, -timestep)
+
+# Step 2: Aggregate period_prod first, THEN cumsum
+res_prod_cumul_global <- res_prod_tech_vintage_period_prod  %>%
+  group_by(scenario, resource, year) %>%
+  summarize(period_prod = sum(period_prod), .groups = "drop") %>%
+  arrange(scenario, resource, year) %>%
+  group_by(scenario, resource) %>%
+  mutate(cumul_prod = cumsum(period_prod)) %>%
+  ungroup() %>%
+  mutate(supply_factor = if_else(str_detect(scenario, "SS"),"Steady-state constrained supply","Baseline constrained supply")) %>%
+  mutate(demand_factor = gsub("_SS", "", scenario)) %>%
+  mutate(lead_times = if_else(str_detect(scenario, "shortLT"), "Short lead times", "Average lead times")) %>%
+  mutate(demand_factor = if_else(demand_factor == "03122026_His_constrSupply_highDemand", "03072026_His_constrSupply_highDemand", demand_factor)) %>%
+  mutate(supply_lead_combined = paste(lead_times, supply_factor))
+
+# Step 3: Cumulative from 2021 (subtract cumul at 2021, filter to 2021+)
+res_prod_cumul_global_from2021 <- res_prod_cumul_global %>%
+  group_by(scenario, resource) %>%
+  mutate(
+    cumul_prod_from2021 = cumul_prod - cumul_prod[year == 2021]
+  ) %>%
+  ungroup() %>%
+  filter(year >= 2021) %>%
+  mutate(Units = "Mt") %>%
+  select(Units, scenario, resource, year, value = cumul_prod_from2021, supply_factor, demand_factor, lead_times, supply_lead_combined)
 
 
 
@@ -3359,10 +3484,10 @@ ggsave(paste0(PLOT_FOLDER,"FigS7.png", sep = ""),width=16, height=7, units="in")
 SCENARIO_order <- c(
   "01272026_His_constrSupply_BR_shortLT_noTC",
   "01272026_His_constrSupply_EnR_shortLT_noTC",
-  "03122026_His_constrSupply_shortLT_highDemand",
+  "03192026_His_constrSupply_shortLT_highDemand",
   "01272026_His_constrSupply_BR_SS_shortLT_noTC",
   "01272026_His_constrSupply_EnR_SS_shortLT_noTC",
-  "03122026_His_constrSupply_SS_shortLT_highDemand")
+  "03192026_His_constrSupply_SS_shortLT_highDemand")
 
 mineral_inputs_tech <- getQuery(prj, "minerals inputs by tech") %>%
   filter(input %!in% c("traded copper", "traded nickel", "traded lithium", "traded iron and steel", "iron and steel"),
@@ -3424,8 +3549,8 @@ figS8a <-
   scale_y_continuous(limits = c(0, NA))+
   scale_color_manual(labels = SCENARIO_labels, name = "Scenario", values = SCENARIO_colors)+
   scale_linetype_manual(labels = SCENARIO_labels, name = "Scenario", values = SCENARIO_lines)+
-  scale_fill_manual(values = supply_lead_combined_colors, name = "Scenario", labels = c("Short lead times Baseline constrained supply" = "Baseline constrained supply scenarios",
-                                                                                        "Short lead times Steady-state constrained supply" = "Steady-state constrained supply scenarios"))+
+  scale_fill_manual(values = supply_lead_combined_colors, name = "Scenario", labels = c("Short lead times Baseline constrained supply" = "Current resources scenarios",
+                                                                                        "Short lead times Steady-state constrained supply" = "New resources scenarios"))+
   labs(y = "Mt/yr", x = "")
 
 
@@ -3509,8 +3634,8 @@ FigS8b <-
     labeller = labeller(
       supply_lead_combined = function(x) {
         labels <- c(
-          "Short lead times Baseline constrained supply" = "Baseline constrained supply",
-          "Short lead times Steady-state constrained supply" = "Steady-state constrained supply"
+          "Short lead times Baseline constrained supply" = "Current resources constrained supply",
+          "Short lead times Steady-state constrained supply" = "New resources constrained supply"
         )
         stringr::str_wrap(labels[x], width = 12)
       }
@@ -3519,8 +3644,8 @@ FigS8b <-
   scale_color_manual(name = "",
                      values = c(SCENARIO_colors, "Maximum production potential" = "black"),
                      labels = c(SCENARIO_labels, "Maximum production potential" = "Maximum production potential"))+
-  scale_fill_manual(values = supply_lead_combined_colors, name = "Scenario", labels = c("Short lead times Baseline constrained supply" = "Baseline constrained supply scenarios",
-                                                                                        "Short lead times Steady-state constrained supply" = "Steady-state constrained supply scenarios"))+
+  scale_fill_manual(values = supply_lead_combined_colors, name = "Scenario", labels = c("Short lead times Baseline constrained supply" = "Current resources scenarios",
+                                                                                        "Short lead times Steady-state constrained supply" = "New resources scenarios"))+
   theme_bw() +
   theme(
     text = element_text(size = 16),
@@ -3552,7 +3677,7 @@ ggsave(paste0(PLOT_FOLDER,"FigS8.png", sep = ""),width=15, height=7, units="in")
 
 
 # FIGURE S9: ENERGY PRICES (STEADY STATE CASES) ----------------------------------
-# FIGURE S9A ELECTRICITY PRICES -------------------------------------------
+# FIGURE S9A ELECTRICITY COSTS -------------------------------------------
 
 SCENARIO_order <- c("01272026_UnlimitSupply_BR",
                     #"01272026_His_constrSupply_BR_noTC",
@@ -3952,7 +4077,7 @@ PricesAllElecGloRelDiff <- bind_rows(PricesElecGloRelDiff,
                                      PricesNucGloRelDiff)
 
 
-# FIGURE S9B TRANSPORTATION SERVICE OUTPUT PRICE -------------------------------------
+# FIGURE S9B TRANSPORTATION SERVICE OUTPUT COSTS -------------------------------------
 
 TrnServPrices <- getQuery(prj_E, "costs of transport techs")
 
@@ -4104,7 +4229,7 @@ PricesAllTrnServPassGloRelDiff <- bind_rows(PricesTrnServPassGloRelDiff,
                                             PricesBEVTrnServPassGloRelDiff,
                                             PricesLiq_allTrnServPassGloRelDiff,
                                             PricesFCEVTrnServPassGloRelDiff)
-# FIGURE S9A ELECTRICITY PRICES PLOT ---------------------------------------
+# FIGURE S9A ELECTRICITY COSTS PLOT ---------------------------------------
 
 
 FigS9a_alt <-
@@ -4170,10 +4295,10 @@ FigS9a_alt <-
     legend.position = "none",
     legend.key.width = unit(1, "cm")
   ) +
-  labs(x = "", y = "Relative change \n (1=Unconstrained supply)", title = "Electricity generation prices") 
+  labs(x = "", y = "Relative change \n (1=Unconstrained supply)", title = "Electricity generation costs") 
 
 
-# FIGURE S9B TRANSPORT PRICES PLOT ---------------------------------------
+# FIGURE S9B TRANSPORT COSTS PLOT ---------------------------------------
 
 
 FigS9b_alt <-
@@ -4204,7 +4329,7 @@ FigS9b_alt <-
     legend.position = "none",
     legend.key.width = unit(1, "cm")
   ) +
-  labs(x = "", y = "Relative change \n (1=Unconstrained supply)", title = "4W LDV prices") 
+  labs(x = "", y = "Relative change \n (1=Unconstrained supply)", title = "4W LDV costs") 
 
 
 
@@ -4349,7 +4474,588 @@ ggsave(paste0(PLOT_FOLDER,"FigS9.png", sep = ""),width=15, height=10, units="in"
 ggsave(paste0(PLOT_FOLDER,"FigS9.png", sep = ""),width=15, height=10, units="in")
 
 
-# FIGURE S10: ABSOLUTE DIFF ELEC GEN AND TRN SERV -------------------------
+# FIGURE S10 ELECTRICITY COSTS (SEPARATE STORAGE TECHS)-------------------------------------------
+
+
+SCENARIO_order <- c("01272026_UnlimitSupply_BR",
+                    "01272026_His_constrSupply_BR_noTC",
+                    "01272026_His_constrSupply_EnR_noTC",
+                    "03192026_His_constrSupply_highDemand",
+                    "01272026_His_constrSupply_BR_shortLT_noTC",
+                    "01272026_His_constrSupply_EnR_shortLT_noTC",
+                    "03192026_His_constrSupply_shortLT_highDemand")
+
+
+SCENARIO_ref_unconstrained <- "01272026_UnlimitSupply_BR"
+
+PricesMkt <- getQuery(prj, "prices of all markets")
+
+
+PricesElecReg <- PricesMkt %>%
+  filter(grepl("electricity", market),
+         !grepl("Demand_int", market),
+         !grepl("ownuse", market)) %>%
+  mutate(market = gsub("electricity", "", market)) %>%
+  mutate(value = value*125.428/27.8,
+         Units = "$2025/GJ") %>%
+  rename(region = market) %>%
+  filter(year >= 2021)
+
+PricesWindReg <- PricesMkt %>%
+  filter(grepl("wind_mineral", market),
+         !grepl("fixed-output", market)) %>%
+  mutate(market = gsub("wind_mineral", "", market)) %>%
+  mutate(value = value*125.428/27.8,
+         Units = "$2025/GJ") %>%
+  rename(region = market) %>%
+  filter(year >= 2021) %>%
+  mutate(market = "wind")
+
+PricesWindOffshoreReg <- PricesMkt %>%
+  filter(grepl("wind_offshore_mineral", market),
+         !grepl("fixed-output", market)) %>%
+  mutate(market = gsub("wind_offshore_mineral", "", market)) %>%
+  mutate(value = value*125.428/27.8,
+         Units = "$2025/GJ") %>%
+  rename(region = market) %>%
+  filter(year >= 2021) %>%
+  mutate(market = "wind_offshore")
+
+PricesWindStorageReg <- PricesMkt %>%
+  filter(grepl("wind_storage_mineral", market),
+         !grepl("fixed-output", market)) %>%
+  mutate(market = gsub("wind_storage_mineral", "", market)) %>%
+  mutate(value = value*125.428/27.8,
+         Units = "$2025/GJ") %>%
+  rename(region = market) %>%
+  filter(year >= 2021) %>%
+  mutate(market = "wind_storage")
+
+PricesPVReg <- PricesMkt %>%
+  filter(grepl("pv_mineral", market),
+         !grepl("rooftop", market),
+         !grepl("fixed-output", market)) %>%
+  mutate(market = gsub("pv_mineral", "", market)) %>%
+  mutate(value = value*125.428/27.8,
+         Units = "$2025/GJ") %>%
+  rename(region = market) %>%
+  filter(year >= 2021) %>%
+  mutate(market = "PV")
+
+PricesPVStorageReg <- PricesMkt %>%
+  filter(grepl("pv_storage_mineral", market),
+         !grepl("rooftop", market),
+         !grepl("fixed-output", market)) %>%
+  mutate(market = gsub("pv_storage_mineral", "", market)) %>%
+  mutate(value = value*125.428/27.8,
+         Units = "$2025/GJ") %>%
+  rename(region = market) %>%
+  filter(year >= 2021) %>%
+  mutate(market = "PV_storage")
+
+PricesCSPReg <- PricesMkt %>%
+  filter(grepl("elec_CSP", market),
+         !grepl("fixed-output", market)) %>%
+  separate(market, into = c("region", "technology"), sep = c("elec_")) %>%
+  mutate(value = value*125.428/27.8,
+         Units = "$2025/GJ") %>%
+  filter(year >= 2021)
+
+PricesGasReg <- PricesMkt %>%
+  filter(grepl("elec_gas", market),
+         !grepl("fixed-output", market)) %>%
+  separate(market, into = c("region", "technology"), sep = c("elec_")) %>%
+  mutate(value = value*125.428/27.8,
+         Units = "$2025/GJ") %>%
+  filter(year >= 2021)
+
+PricesGeothermalReg <- PricesMkt %>%
+  filter(grepl("elec_geothermal", market),
+         !grepl("fixed-output", market)) %>%
+  separate(market, into = c("region", "technology"), sep = c("elec_")) %>%
+  mutate(value = value*125.428/27.8,
+         Units = "$2025/GJ") %>%
+  filter(year >= 2021)
+
+PricesBiomassReg <- PricesMkt %>%
+  filter(grepl("elec_biomass", market),
+         !grepl("fixed-output", market)) %>%
+  separate(market, into = c("region", "technology"), sep = c("elec_")) %>%
+  mutate(value = value*125.428/27.8,
+         Units = "$2025/GJ") %>%
+  filter(year >= 2021)
+
+PricesCoalReg <- PricesMkt %>%
+  filter(grepl("elec_coal", market),
+         !grepl("fixed-output", market)) %>%
+  separate(market, into = c("region", "technology"), sep = c("elec_")) %>%
+  mutate(value = value*125.428/27.8,
+         Units = "$2025/GJ") %>%
+  filter(year >= 2021)
+
+PricesRefLiqReg <- PricesMkt %>%
+  filter(grepl("elec_refined liquids", market),
+         !grepl("fixed-output", market)) %>%
+  separate(market, into = c("region", "technology"), sep = c("elec_")) %>%
+  mutate(value = value*125.428/27.8,
+         Units = "$2025/GJ") %>%
+  filter(year >= 2021)
+
+PricesNucReg <- PricesMkt %>%
+  filter(grepl("elec_Gen_I", market),
+         !grepl("fixed-output", market)) %>%
+  separate(market, into = c("region", "technology"), sep = c("elec_")) %>%
+  mutate(value = value*125.428/27.8,
+         Units = "$2025/GJ") %>%
+  filter(year >= 2021)
+
+# Get total electricity generation by region so that we can weight the elec prices
+# and calculate a global weighted average
+TotalElecGenReg <- getQuery(prj2, "elec gen by gen tech") %>%
+  group_by(Units, scenario, region, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  filter(year >= 2021) %>%
+  ungroup()
+
+#specific techs
+WindElecGenReg <- getQuery(prj2, "elec gen by gen tech") %>%
+  filter(technology == "wind") %>%
+  group_by(Units, scenario, region, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  filter(year >= 2021) %>%
+  ungroup()
+
+WindOffshoreElecGenReg <- getQuery(prj2, "elec gen by gen tech") %>%
+  filter(technology == "wind_offshore") %>%
+  group_by(Units, scenario, region, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  filter(year >= 2021) %>%
+  ungroup()
+
+WindStorageElecGenReg <- getQuery(prj2, "elec gen by gen tech") %>%
+  filter(technology == "wind_storage") %>%
+  group_by(Units, scenario, region, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  filter(year >= 2021) %>%
+  ungroup()
+
+PVElecGenReg <- getQuery(prj2, "elec gen by gen tech") %>%
+  filter(technology == "PV") %>%
+  group_by(Units, scenario, region, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  filter(year >= 2021) %>%
+  ungroup()
+
+PVStorageElecGenReg <- getQuery(prj2, "elec gen by gen tech") %>%
+  filter(technology == "PV_storage") %>%
+  group_by(Units, scenario, region, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  filter(year >= 2021) %>%
+  ungroup()
+
+CSPElecGenReg <- getQuery(prj2, "elec gen by gen tech") %>%
+  filter(technology %in% c("CSP", "CSP_storage")) %>%
+  group_by(Units, scenario, region, technology, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  filter(year >= 2021) %>%
+  ungroup()
+
+GasElecGenReg <- getQuery(prj2, "elec gen by gen tech") %>%
+  filter(subsector == "gas") %>%
+  group_by(Units, scenario, region, technology, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  filter(year >= 2021) %>%
+  ungroup()
+
+GeothermalElecGenReg <- getQuery(prj2, "elec gen by gen tech") %>%
+  filter(subsector == "geothermal") %>%
+  group_by(Units, scenario, region, technology, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  filter(year >= 2021) %>%
+  ungroup()
+
+BiomassElecGenReg <- getQuery(prj2, "elec gen by gen tech") %>%
+  filter(subsector == "biomass") %>%
+  group_by(Units, scenario, region, technology, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  filter(year >= 2021) %>%
+  ungroup()
+
+CoalElecGenReg <- getQuery(prj2, "elec gen by gen tech") %>%
+  filter(subsector == "coal") %>%
+  group_by(Units, scenario, region, technology, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  filter(year >= 2021) %>%
+  ungroup()
+
+RefLiqElecGenReg <- getQuery(prj2, "elec gen by gen tech") %>%
+  filter(subsector == "refined liquids") %>%
+  group_by(Units, scenario, region, technology, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  filter(year >= 2021) %>%
+  ungroup()
+
+NucElecGenReg <- getQuery(prj2, "elec gen by gen tech") %>%
+  filter(subsector == "nuclear") %>%
+  group_by(Units, scenario, region, technology, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  filter(year >= 2021) %>%
+  ungroup()
+
+#weighted average global electricity prices
+PricesElecGlo <- PricesElecReg %>%
+  left_join(TotalElecGenReg, by = c("scenario", "region", "year"),
+            suffix = c(".price", ".gen")) %>%
+  na.omit() %>%
+  group_by(scenario, year) %>%
+  dplyr::summarise(value = weighted.mean(value.price, w = value.gen, na.rm = TRUE), .groups = "drop")
+
+PricesWindGlo <- PricesWindReg %>%
+  left_join(WindElecGenReg, by = c("scenario", "region", "year"),
+            suffix = c(".price", ".gen")) %>%
+  na.omit() %>%
+  group_by(scenario, year) %>%
+  dplyr::summarise(value = weighted.mean(value.price, w = value.gen, na.rm = TRUE), .groups = "drop")
+
+
+PricesWindOffshoreGlo <- PricesWindOffshoreReg %>%
+  left_join(WindOffshoreElecGenReg, by = c("scenario", "region", "year"),
+            suffix = c(".price", ".gen")) %>%
+  na.omit() %>%
+  group_by(scenario, year) %>%
+  dplyr::summarise(value = weighted.mean(value.price, w = value.gen, na.rm = TRUE), .groups = "drop")
+
+
+PricesWindStorageGlo <- PricesWindStorageReg %>%
+  left_join(WindStorageElecGenReg, by = c("scenario", "region", "year"),
+            suffix = c(".price", ".gen")) %>%
+  na.omit() %>%
+  group_by(scenario, year) %>%
+  dplyr::summarise(value = weighted.mean(value.price, w = value.gen, na.rm = TRUE), .groups = "drop")
+
+
+PricesPVGlo <- PricesPVReg %>%
+  left_join(PVElecGenReg, by = c("scenario", "region", "year"),
+            suffix = c(".price", ".gen")) %>%
+  na.omit() %>%
+  group_by(scenario, year) %>%
+  dplyr::summarise(value = weighted.mean(value.price, w = value.gen, na.rm = TRUE), .groups = "drop")
+
+
+PricesPVStorageGlo <- PricesPVStorageReg %>%
+  left_join(PVStorageElecGenReg, by = c("scenario", "region", "year"),
+            suffix = c(".price", ".gen")) %>%
+  na.omit() %>%
+  group_by(scenario, year) %>%
+  dplyr::summarise(value = weighted.mean(value.price, w = value.gen, na.rm = TRUE), .groups = "drop")
+
+
+PricesCSPGlo <- PricesCSPReg %>%
+  left_join(CSPElecGenReg, by = c("scenario", "region", "technology", "year"),
+            suffix = c(".price", ".gen")) %>%
+  na.omit() %>%
+  group_by(scenario, year) %>%
+  dplyr::summarise(value = weighted.mean(value.price, w = value.gen, na.rm = TRUE), .groups = "drop")
+
+PricesGasGlo <- PricesGasReg %>%
+  left_join(GasElecGenReg, by = c("scenario", "region", "technology", "year"),
+            suffix = c(".price", ".gen")) %>%
+  na.omit() %>%
+  group_by(scenario, year) %>%
+  dplyr::summarise(value = weighted.mean(value.price, w = value.gen, na.rm = TRUE), .groups = "drop")
+
+PricesGeothermalGlo <- PricesGeothermalReg %>%
+  left_join(GeothermalElecGenReg, by = c("scenario", "region", "technology", "year"),
+            suffix = c(".price", ".gen")) %>%
+  na.omit() %>%
+  group_by(scenario, year) %>%
+  dplyr::summarise(value = weighted.mean(value.price, w = value.gen, na.rm = TRUE), .groups = "drop")
+
+PricesBiomassGlo <- PricesBiomassReg %>%
+  left_join(BiomassElecGenReg, by = c("scenario", "region", "technology", "year"),
+            suffix = c(".price", ".gen")) %>%
+  na.omit() %>%
+  group_by(scenario, year) %>%
+  dplyr::summarise(value = weighted.mean(value.price, w = value.gen, na.rm = TRUE), .groups = "drop")
+
+PricesCoalGlo <- PricesCoalReg %>%
+  left_join(CoalElecGenReg, by = c("scenario", "region", "technology", "year"),
+            suffix = c(".price", ".gen")) %>%
+  na.omit() %>%
+  group_by(scenario, year) %>%
+  dplyr::summarise(value = weighted.mean(value.price, w = value.gen, na.rm = TRUE), .groups = "drop")
+
+PricesRefLiqGlo <- PricesRefLiqReg %>%
+  left_join(RefLiqElecGenReg, by = c("scenario", "region", "technology", "year"),
+            suffix = c(".price", ".gen")) %>%
+  na.omit() %>%
+  group_by(scenario, year) %>%
+  dplyr::summarise(value = weighted.mean(value.price, w = value.gen, na.rm = TRUE), .groups = "drop")
+
+PricesNucGlo <- PricesNucReg %>%
+  left_join(NucElecGenReg, by = c("scenario", "region", "technology", "year"),
+            suffix = c(".price", ".gen")) %>%
+  na.omit() %>%
+  group_by(scenario, year) %>%
+  dplyr::summarise(value = weighted.mean(value.price, w = value.gen, na.rm = TRUE), .groups = "drop")
+
+
+# diff from unconstrained
+PricesElecGloRelDiff <- PricesElecGlo %>%
+  rel_diff_from_scen(diff_scenarios = SCENARIO_order,
+                     ref_scenario = SCENARIO_ref_unconstrained,
+                     c("year")) %>%
+  mutate(sector = "Electricity generation")
+
+PricesWindGloRelDiff <- PricesWindGlo %>%
+  rel_diff_from_scen(diff_scenarios = SCENARIO_order,
+                     ref_scenario = SCENARIO_ref_unconstrained,
+                     c("year")) %>%
+  mutate(sector = "Wind")
+
+PricesWindOffshoreGloRelDiff <- PricesWindOffshoreGlo %>%
+  rel_diff_from_scen(diff_scenarios = SCENARIO_order,
+                     ref_scenario = SCENARIO_ref_unconstrained,
+                     c("year")) %>%
+  mutate(sector = "Wind Offshore")
+
+PricesWindStorageGloRelDiff <- PricesWindStorageGlo %>%
+  rel_diff_from_scen(diff_scenarios = SCENARIO_order,
+                     ref_scenario = SCENARIO_ref_unconstrained,
+                     c("year")) %>%
+  mutate(sector = "Wind + Storage")
+
+PricesPVGloRelDiff <- PricesPVGlo %>%
+  rel_diff_from_scen(diff_scenarios = SCENARIO_order,
+                     ref_scenario = SCENARIO_ref_unconstrained,
+                     c("year")) %>%
+  mutate(sector = "Solar PV")
+
+PricesPVStorageGloRelDiff <- PricesPVStorageGlo %>%
+  rel_diff_from_scen(diff_scenarios = SCENARIO_order,
+                     ref_scenario = SCENARIO_ref_unconstrained,
+                     c("year")) %>%
+  mutate(sector = "Solar PV + Storage")
+
+
+PricesCSPGloRelDiff <- PricesCSPGlo %>%
+  rel_diff_from_scen(diff_scenarios = SCENARIO_order,
+                     ref_scenario = SCENARIO_ref_unconstrained,
+                     c("year")) %>%
+  mutate(sector = "Solar CSP")
+
+PricesGasGloRelDiff <- PricesGasGlo %>%
+  rel_diff_from_scen(diff_scenarios = SCENARIO_order,
+                     ref_scenario = SCENARIO_ref_unconstrained,
+                     c("year")) %>%
+  mutate(sector = "Gas")
+
+PricesGeothermalGloRelDiff <- PricesGeothermalGlo %>%
+  rel_diff_from_scen(diff_scenarios = SCENARIO_order,
+                     ref_scenario = SCENARIO_ref_unconstrained,
+                     c("year")) %>%
+  mutate(sector = "Geothermal")
+
+PricesBiomassGloRelDiff <- PricesBiomassGlo %>%
+  rel_diff_from_scen(diff_scenarios = SCENARIO_order,
+                     ref_scenario = SCENARIO_ref_unconstrained,
+                     c("year")) %>%
+  mutate(sector = "Biomass")
+
+PricesCoalGloRelDiff <- PricesCoalGlo %>%
+  rel_diff_from_scen(diff_scenarios = SCENARIO_order,
+                     ref_scenario = SCENARIO_ref_unconstrained,
+                     c("year")) %>%
+  mutate(sector = "Coal")
+
+PricesRefLiqGloRelDiff <- PricesRefLiqGlo %>%
+  rel_diff_from_scen(diff_scenarios = SCENARIO_order,
+                     ref_scenario = SCENARIO_ref_unconstrained,
+                     c("year")) %>%
+  mutate(sector = "Refined Liquids")
+
+PricesNucGloRelDiff <- PricesNucGlo %>%
+  rel_diff_from_scen(diff_scenarios = SCENARIO_order,
+                     ref_scenario = SCENARIO_ref_unconstrained,
+                     c("year")) %>%
+  mutate(sector = "Nuclear")
+
+
+PricesAllElecGloRelDiff <- bind_rows(PricesElecGloRelDiff,
+                                     PricesWindGloRelDiff,
+                                     PricesWindOffshoreGloRelDiff,
+                                     PricesWindStorageGloRelDiff,
+                                     PricesPVGloRelDiff,
+                                     PricesPVStorageGloRelDiff,
+                                     PricesCSPGloRelDiff,
+                                     PricesGasGloRelDiff,
+                                     PricesGeothermalGloRelDiff,
+                                     PricesBiomassGloRelDiff,
+                                     PricesCoalGloRelDiff,
+                                     PricesRefLiqGloRelDiff,
+                                     PricesNucGloRelDiff)
+
+
+
+
+# FIGURE S10: ELECTRICITY COSTS AND GEN (STORAGE TECHS DISAGG) -----------
+
+#
+SCENARIO_order <- c("01272026_UnlimitSupply_BR",
+                    # "01272026_UnlimitSupply_EnR",
+                    "01272026_His_constrSupply_BR_noTC",
+                    "01272026_His_constrSupply_EnR_noTC",
+                    "03192026_His_constrSupply_highDemand",
+                    # "01272026_His_constrSupply_BR_SS_noTC",
+                    "01272026_His_constrSupply_BR_shortLT_noTC",
+                    # "01272026_His_constrSupply_BR_SS_shortLT_noTC")
+                    
+                    #"01272026_His_constrSupply_EnR_SS_noTC",
+                    "01272026_His_constrSupply_EnR_shortLT_noTC",
+                    "03192026_His_constrSupply_shortLT_highDemand")
+
+ElecGenSubsector <- getQuery(prj2, "elec gen by gen tech") %>%
+  left_join(elec_tech_map, by = c("technology")) %>%
+  group_by(Units, scenario, technology1, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  filter(year >= 2021) %>%
+  ungroup()
+
+TotalElecGen <- ElecGenSubsector %>%
+  group_by(Units, scenario, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  filter(year >= 2021) %>%
+  ungroup() %>%
+  mutate(technology1 = "Electricity generation")
+
+RelElecGenSubsectorDiff <- rel_diff_from_scen(bind_rows(ElecGenSubsector, TotalElecGen),
+                                              ref_scenario = SCENARIO_ref_unconstrained,
+                                              diff_scenarios = c(SCENARIO_ref),
+                                              join_var = c("Units", "technology1", "year"))
+
+diff_ElecGenSubsector_1 <- diff_from_scen(ElecGenSubsector,
+                                          ref_scenario = SCENARIO_ref_unconstrained,
+                                          diff_scenarios = c(SCENARIO_ref, SCENARIO_ref_shortLT),
+                                          join_var = c("Units", "technology1", "year"))
+
+diff_ElecGenSubsector_2 <- diff_from_scen(ElecGenSubsector,
+                                          ref_scenario = SCENARIO_EnR_unconstrained,
+                                          diff_scenarios = SCENARIOS_EnR,
+                                          join_var = c("Units", "technology1", "year"))
+
+diff_ElecGenSubsector_3 <- diff_from_scen(ElecGenSubsector,
+                                          ref_scenario = SCENARIO_hiEVD_unconstrained,
+                                          diff_scenarios = SCENARIOS_hiEVD,
+                                          join_var = c("Units", "technology1", "year"))
+
+diff_ElecGenSubsector <- bind_rows(diff_ElecGenSubsector_1,
+                                   diff_ElecGenSubsector_2,
+                                   diff_ElecGenSubsector_3)
+
+
+FigS11b <-
+  ggplot() +
+  geom_line(data = filter(RelElecGenSubsectorDiff,
+                          scenario.diff %in% c(SCENARIO_ref),
+                          year >= 2021 & year <= 2075,
+                          technology1 %in% c("Solar PV",
+                                             "Solar PV + Storage",
+                                             "Wind",
+                                             "Wind + Storage",
+                                             "Wind Offshore",
+                                             "Electricity generation")),
+            aes(x = year, y = value, group = technology1, color = technology1), linewidth = 1) +
+  geom_hline(yintercept = 1, color = "black", linetype = 2) +
+  scale_color_manual(name = "Technology",
+                     values = elec_tech_colors) +
+  theme_bw() +
+  theme(
+    text = element_text(size = 16),
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 14),
+    strip.text = element_text(size = 16),
+    legend.position = "right",
+    legend.key.width = unit(1, "cm")
+  ) +
+  labs(x = "", y = "Relative change \n (1=Unconstrained supply)", title = "Electricity generation") 
+
+
+FigS11a <-
+  ggplot() +
+  # geom_ribbon(
+  #   data = PricesAllElecGloRelDiff %>%
+  #     filter(scenario.diff %in% SCENARIO_order, scenario.diff != SCENARIO_ref_unconstrained,
+  #            year >= 2021, year <= 2075) %>%
+  #     group_by(year, sector) %>%
+  #     summarise(
+  #       ymin = min(value, na.rm = TRUE),
+  #       ymax = max(value, na.rm = TRUE),
+  #       .groups = "drop"
+  #     ),
+  #   aes(x = year, ymin = ymin, ymax = ymax,
+  #       fill = sector, group = sector),
+  #   alpha = 0.15
+  # ) +
+  # geom_ribbon(
+  #   data = PricesTrnServPassGloRelDiff %>%
+  #     filter(scenario.diff %in% SCENARIO_order, scenario.diff != SCENARIO_ref_unconstrained,
+  #            year >= 2021, year <= 2075) %>%
+  #     group_by(year, sector) %>%
+  #     summarise(
+  #       ymin = min(value, na.rm = TRUE),
+  #       ymax = max(value, na.rm = TRUE),
+  #       .groups = "drop"
+  #     ),
+  #   aes(x = year, ymin = ymin, ymax = ymax,
+  #       fill = sector, group = sector),
+  #   alpha = 0.15
+  # ) +
+  geom_line(data = filter(PricesAllElecGloRelDiff,
+                          scenario.diff %in% c(SCENARIO_ref),
+                          sector %in% c("Wind","Wind Offshore","Wind + Storage",
+                                        "Solar PV", "Solar PV + Storage", "Electricity generation"),
+                          #SCENARIO_ref_shortLT,
+                          #SCENARIO_ref_hiEVD,
+                          #SCENARIO_ref_EnR),
+                          year >= 2021 & year <= 2075),
+            aes(x = year, y = value, group = sector, color = sector), linewidth = 1) +
+  # geom_line(data = filter(PricesTrnServPassGloRelDiff,
+  #                         scenario.diff %in% c(SCENARIO_ref),
+  #                         #SCENARIO_ref_shortLT,
+  #                         #SCENARIO_ref_hiEVD,
+  #                         #SCENARIO_ref_EnR),
+  #                         year >= 2021 & year <= 2075),
+  #           aes(x = year, y = value, group = interaction(sector, scenario.diff), color = sector, linetype = scenario.diff), linewidth = 1) +
+  geom_hline(yintercept = 1, color = "black", linetype = 2) +
+  scale_color_manual(name = "Technology",
+                     values = elec_tech_colors) +
+  scale_y_continuous(limits = c(NA,2))+
+  theme_bw() +
+  theme(
+    text = element_text(size = 16),
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 14),
+    strip.text = element_text(size = 16),
+    legend.position = "right",
+    legend.key.width = unit(1, "cm")
+  ) +
+  labs(x = "", y = "Relative change \n (1=Unconstrained supply)", title = "Electricity generation costs") 
+
+FigS11 <- (FigS11a + FigS11b) + 
+  plot_layout(
+    widths = c(1,1),
+    guides = "collect"
+  )+
+  plot_annotation(tag_levels = "A")
+
+print(FigS11)
+
+ggsave(paste0(PLOT_FOLDER,"FigS10.png", sep = ""),width=15, height=7, units="in")
+
+
+
+
+
+
+# FIGURE S11: ABSOLUTE DIFF ELEC GEN AND TRN SERV -------------------------
 #Single scenarios
 SCENARIO_ref <- c("01272026_His_constrSupply_BR_noTC")
 SCENARIO_ref_shortLT <- c("01272026_His_constrSupply_BR_shortLT_noTC")
@@ -4360,7 +5066,7 @@ SCENARIO_ref_unconstrained <- c("01272026_UnlimitSupply_BR")
 SCENARIO_EnR_unconstrained <- c("01272026_UnlimitSupply_EnR")
 SCENARIO_hiEVD_unconstrained <- c( "03192026_UnlimitSupply_highDemand")
 
-# FIGURE S10A: ELECTRICITY GENERATION DIFF ----------------------------------
+# FIGURE S11A: ELECTRICITY GENERATION DIFF ----------------------------------
 
 
 ElecGenSubsector <- getQuery(c(prj2), "elec gen by gen tech") %>%
@@ -4388,8 +5094,31 @@ diff_ElecGenSubsector_3 <- diff_from_scen(ElecGenSubsector,
 diff_ElecGenSubsector <- bind_rows(diff_ElecGenSubsector_1,
                                    diff_ElecGenSubsector_2,
                                    diff_ElecGenSubsector_3)
+FigS11a <-
+  ggplot() +
+  geom_bar(
+    data = filter(ElecGenSubsector, scenario %in% c(SCENARIO_ref_unconstrained),
+                  year >= 2021, year <= 2075),
+    aes(x = year, y = value, group = technology0, fill = technology0), alpha = 0.7,
+    stat = "identity", position = position_stack(reverse = FALSE),
+  ) +
+  geom_hline(yintercept = 0, color = "black", linetype = 2) +
+  scale_fill_manual(
+    values = elec_tech_colors,
+    name = "Technology"
+  ) +
+  theme_bw() +
+  theme(
+    text = element_text(size = 16),
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 14),
+    strip.text = element_text(size = 16),
+    legend.position = "none",
+    legend.key.width = unit(1.5, "cm")
+  ) +
+  labs(y = "EJ", x = "", title = "Electricity generation") 
 
-FigS10a <-
+
+FigS11b <-
   ggplot() +
   geom_bar(
     data = filter(diff_ElecGenSubsector, scenario.diff %in% c(SCENARIO_ref),
@@ -4414,7 +5143,7 @@ FigS10a <-
 
 
 
-# FIGURE S10B: TRANSPORT SERVICE DIFF ----------------------------------
+# FIGURE S11B: TRANSPORT SERVICE DIFF ----------------------------------
 
 TrnServTech <- getQuery(prj2, "transport service output by tech and vintage") %>%
   separate(technology, into = c("technology", "vintage"), sep = ",year=") %>%
@@ -4445,7 +5174,32 @@ diff_TrnServTech <- bind_rows(diff_TrnServTech_1,
                               diff_TrnServTech_2,
                               diff_TrnServTech_3)
 
-FigS10b <-
+FigS11c <-
+  ggplot() +
+  geom_bar(
+    data = filter(TrnServTech, subsector_agg == "4-Wheel LDV", scenario %in% c(SCENARIO_ref_unconstrained),
+                  year >= 2021, year <= 2075),
+    aes(x = year, y = value/(10^6), group = technology_agg, fill = technology_agg), alpha = 0.7,
+    stat = "identity", position = position_stack(reverse = FALSE),
+  ) +
+  geom_hline(yintercept = 0, color = "black", linetype = 2) +
+  scale_fill_manual(
+    values = trn_tech_colors,
+    name = "Technology"
+  ) +
+  theme_bw() +
+  theme(
+    text = element_text(size = 16),
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 14),
+    strip.text = element_text(size = 16),
+    legend.position = "none",
+    legend.key.width = unit(1.5, "cm")
+  ) +
+  labs(y = "trillion pass-km", x = "", title = "4W LDV service output") 
+
+
+
+FigS11d <-
   ggplot() +
   geom_bar(
     data = filter(diff_TrnServTech, subsector_agg == "4-Wheel LDV", scenario.diff %in% c(SCENARIO_ref),
@@ -4470,22 +5224,782 @@ FigS10b <-
 
 
 
-# FIGURE S10 COMBINED -----------------------------------------------------
+# FIGURE S11 COMBINED -----------------------------------------------------
 
-FigS10 <- (FigS10a + FigS10b) + 
+FigS11 <- (FigS11a + FigS11b ) / (FigS11c + FigS11d) + 
   plot_layout(
-    widths = c(1,1)
+    widths = c(1,1),
+    heights = c(1,1)
   )+
   plot_annotation(tag_levels = "A")
 
 
 
-ggsave(paste0(PLOT_FOLDER,"FigS10.png", sep = ""),width=15, height=7, units="in")
+ggsave(paste0(PLOT_FOLDER,"FigS11.png", sep = ""),width=15, height=12, units="in")
+
+
+
+
+# FIGURE S12: FINAL ENERGY ------------------------------------------------
+
+SCENARIO_order <- c("01272026_UnlimitSupply_BR",
+                    # "01272026_UnlimitSupply_EnR",
+                    "01272026_His_constrSupply_BR_noTC",
+                    "01272026_His_constrSupply_EnR_noTC",
+                    "03192026_His_constrSupply_highDemand",
+                    # "01272026_His_constrSupply_BR_SS_noTC",
+                    "01272026_His_constrSupply_BR_shortLT_noTC",
+                    # "01272026_His_constrSupply_BR_SS_shortLT_noTC")
+                    
+                    #"01272026_His_constrSupply_EnR_SS_noTC",
+                    "01272026_His_constrSupply_EnR_shortLT_noTC",
+                    "03192026_His_constrSupply_shortLT_highDemand")
+
+GloFinalEneFuel <- getQuery(prj3, "final energy consumption by fuel") %>%
+  mutate(input = if_else(input == "solar", "electricity", input)) %>%
+  group_by(Units, scenario, input, year) %>%
+  dplyr::summarise(value = sum(value))
+
+diff_GloFinalEneFuel <- diff_from_scen(GloFinalEneFuel,
+                                       ref_scenario = SCENARIO_ref_unconstrained,
+                                       diff_scenarios = SCENARIO_order,
+                                       join_var = c("Units", "input", "year"))
+FigS12a <-
+  ggplot() +
+  geom_bar(
+    data = filter(GloFinalEneFuel, scenario %in% c(SCENARIO_ref_unconstrained),
+                  year >= 2021, year <= 2075),
+    aes(x = year, y = value, group = input, fill = input), alpha = 0.7,
+    stat = "identity", position = position_stack(reverse = FALSE),
+  ) +
+  geom_hline(yintercept = 0, color = "black", linetype = 2) +
+  scale_fill_manual(
+    values = final_ene_colors,
+    name = "Fuel"
+  ) +
+  scale_y_continuous(limits = c(0,700))+
+  theme_bw() +
+  theme(
+    text = element_text(size = 16),
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 14),
+    strip.text = element_text(size = 16),
+    legend.position = "right",
+    legend.key.width = unit(1.5, "cm")
+  ) +
+  labs(y = "EJ", x = "", title = "Unconstrained supply") 
+
+FigS12b <-
+  ggplot() +
+  geom_bar(
+    data = filter(GloFinalEneFuel, scenario %in% c(SCENARIO_ref),
+                  year >= 2021, year <= 2075),
+    aes(x = year, y = value, group = input, fill = input), alpha = 0.7,
+    stat = "identity", position = position_stack(reverse = FALSE),
+  ) +
+  geom_hline(yintercept = 0, color = "black", linetype = 2) +
+  scale_fill_manual(
+    values = final_ene_colors,
+    name = "Fuel"
+  ) +
+  scale_y_continuous(limits = c(0,700))+
+  theme_bw() +
+  theme(
+    text = element_text(size = 16),
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 14),
+    strip.text = element_text(size = 16),
+    legend.position = "right",
+    legend.key.width = unit(1.5, "cm")
+  ) +
+  labs(y = "EJ", x = "", title = "Reference") 
+
+FigS12c <-
+  ggplot() +
+  geom_bar(
+    data = filter(diff_GloFinalEneFuel, scenario.diff %in% c(SCENARIO_ref),
+                  year >= 2021, year <= 2075),
+    aes(x = year, y = value, group = input, fill = input), alpha = 0.7,
+    stat = "identity", position = position_stack(reverse = FALSE),
+  ) +
+  geom_hline(yintercept = 0, color = "black", linetype = 2) +
+  scale_fill_manual(
+    values = final_ene_colors,
+    name = "Fuel"
+  ) +
+  theme_bw() +
+  theme(
+    text = element_text(size = 16),
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 14),
+    strip.text = element_text(size = 16),
+    legend.position = "right",
+    legend.key.width = unit(1.5, "cm")
+  ) +
+  labs(y = "diff. EJ", x = "", title = "Diff. Reference - Unconstrained supply") 
+
+FigS12 <- (FigS12a + FigS12b + FigS12c) + 
+  plot_layout(
+    widths = c(1,1,1),
+    guides = "collect"
+  )+
+  plot_annotation(tag_levels = "A")
+
+
+
+ggsave(paste0(PLOT_FOLDER,"FigS12.png", sep = ""),width=18, height=7, units="in")
+
+
+# ADDITIONAL SENSITIVITY ANALYSES FIGURES ---------------------------------
+
+
+# FIGURE S13 STATIC VS DYNAMIC SUPPLY CURVE -------------------------------
+
+
+# FIGURE S13A ANNUAL PRODUCTION --------------------------------------------------
+
+
+SCENARIO_order <- c("01272026_UnlimitSupply_BR",
+                    "01272026_His_constrSupply_BR_noTC",
+                    "01272026_His_constrSupply_BR_SS_noTC",
+                    "08312026_His_constrSupply_static_2021",
+                    "08312026_His_constrSupply_static_2075")
+
+
+mineral_inputs_tech <- getQuery(prj, "minerals inputs by tech") %>%
+  filter(input %!in% c("traded copper", "traded nickel", "traded lithium", "traded iron and steel", "iron and steel"),
+         sector %!in% c("traded copper", "traded nickel", "traded lithium", "traded iron and steel", "iron and steel"))
+
+global_sector_demand <- mineral_inputs_tech %>%
+  left_join(mineral_demand_tech_mapping, by = c("sector", "subsector", "technology")) %>%
+  group_by(Units, scenario, sector0, year, input) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  filter(year <= 2100) %>%
+  rename(sector = sector0) %>%
+  mutate(sector = factor(sector, levels = sector_levels))
+
+global_total_demand <- global_sector_demand %>%
+  group_by(scenario, input, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  mutate(scenario = factor(scenario, levels = SCENARIO_order)) %>%
+  mutate(input = gsub("regional ", "", input)) %>%
+  rename(resource = input) %>%
+  filter(resource %in% c("copper", "lithium", "nickel"))
+
+FigS13a <-
+  ggplot() +
+  geom_line(data = filter(global_total_demand, year >= 2021, year <= 2075,
+                          scenario %in% SCENARIO_order),
+            aes(x = year, y = value, group = scenario, color = scenario, linetype = scenario), linewidth = 1) +
+  theme_bw() +
+  facet_grid(resource~., scales = "free_y")+
+  theme(
+    text = element_text(size = 16),
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 14),
+    strip.text = element_text(size = 16),
+    legend.position = "right",
+    legend.key.width = unit(1.5, "cm")
+  ) +
+  geom_hline(yintercept = 0, color = "black", linetype = 2) +
+  scale_y_continuous(limits = c(0, NA))+
+  scale_color_manual(labels = SCENARIO_labels, name = "Scenario", values = SCENARIO_colors)+
+  scale_linetype_manual(labels = SCENARIO_labels, name = "Scenario", values = SCENARIO_lines)+
+  labs(y = "Mt/yr", x = "", title = "Annual production (Mt/yr)") +
+  guides(linetype = "none")
+
+
+# FIGURE S13B MINERAL PRICES -----------------------------------------------
+
+
+GloConsPriceUnconstr <- getQuery(prj, "regional prices (Mt)") %>%
+  filter(sector %in% c("regional copper", "regional lithium", "regional nickel")) %>%
+  select(-scenario, -value) %>%
+  mutate(value = case_when(sector == "regional copper" ~ 1.45,
+                           sector == "regional lithium" ~ 14.44,
+                           sector == "regional nickel" ~ 3.11)) %>%
+  mutate(sector = gsub("regional ", "", sector)) %>%
+  mutate(scenario = SCENARIO_ref_unconstrained) %>%
+  mutate(value = value*125.428/27.8,
+         Units = "2025$/kg") %>%
+  distinct()
+
+#Consumer price is the same across regions
+# "Regional price"
+# We can just query a single region to get the global price
+GloConsPrice <- getQuery(prj, "regional prices (Mt)") %>%
+  filter(sector %in% c("regional copper", "regional lithium", "regional nickel")) %>%
+  mutate(value = value*125.428/27.8,
+         Units = "2025$/kg") %>%
+  filter(scenario %in% SCENARIO_order) %>%
+  mutate(scenario = factor(scenario, levels = SCENARIO_order)) %>%
+  mutate(sector = gsub("regional ", "", sector)) %>%
+  bind_rows(GloConsPriceUnconstr)
+
+GloConsPriceRelDiff <- GloConsPrice %>%
+  filter(region == "USA") %>%
+  select(-region) %>%
+  rel_diff_from_scen(diff_scenarios = SCENARIO_order,
+                     ref_scenario = SCENARIO_ref_unconstrained,
+                     c("year", "sector")) %>%
+  mutate(lead_times = if_else(str_detect(scenario.diff, "shortLT"), "Short lead times", "Average lead times"))
+
+
+
+FigS13b <-
+  ggplot() +
+  geom_line(data = filter(GloConsPriceRelDiff,
+                          scenario.diff %in% SCENARIO_order,scenario.diff != SCENARIO_ref_unconstrained,
+                          year >= 2021 & year <= 2075),
+            aes(x = year, y = value, group = interaction(sector, scenario.diff), color = scenario.diff),linewidth = 0.75) +
+  geom_hline(yintercept = 1, color = "black", linetype = 2) +
+  scale_color_manual(name = "",
+                     values = c(SCENARIO_colors),
+                     labels = c(SCENARIO_labels))+
+  facet_grid(sector~., scales = "free_y") +
+  theme_bw() +
+  theme(
+    text = element_text(size = 16),
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 14),
+    strip.text = element_text(size = 16),
+    legend.position = "right",
+    legend.key.width = unit(1, "cm")
+  ) +
+  labs(x = "", y = "Relative change \n (1=Unconstrained supply)", title = "Mineral commodity prices") +
+  guides(color = "none", 
+         fill = "none",
+         linetype = "none")
+
+
+# FIGURE S13C COMMITTED PRODUCTION RESERVES----------------------------------------------
+
+# query gives available by grade, let's add up all
+res_avail <- getQuery(prj, "resource supply curves") %>%
+  filter(resource %in% c("copper", "lithium", "nickel")) %>%
+  group_by(Units, scenario, region, resource, subresource, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  ungroup()
+
+#combine across subresources
+res_avail_total <- res_avail %>%
+  separate(subresource, into = c(NA, "vintage"), sep = "_") %>%
+  filter(vintage == 2021 | year >= vintage) %>%
+  group_by(Units, scenario, region, resource, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  ungroup()
+
+#combine across regions
+global_res_avail_total <- res_avail_total %>%
+  filter(scenario %in% SCENARIO_order) %>%
+  group_by(Units, scenario, resource, year) %>%
+  dplyr::summarise(value = sum(value)) 
+
+
+res_cum_prod <- getQuery(prj, "resource cumulative production") %>%
+  filter(resource %in% c("copper", "lithium", "nickel"))
+
+
+global_total_cum_res_prod <- res_cum_prod %>%
+  filter(scenario %in% SCENARIO_order) %>%
+  group_by(Units, scenario, resource, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  ungroup() %>%
+  group_by(Units, scenario, resource) %>%
+  Fill_annual() 
+
+# FIG S13C PLOT -----------------------------------------------------------
+
+wrapped_labels <- setNames(
+  stringr::str_wrap(c(SCENARIO_labels, 
+                      "copper" = "copper", 
+                      "lithium" = "lithium", 
+                      "nickel" = "nickel"), width = 20),
+  names(c(SCENARIO_labels, 
+          "copper" = "copper", 
+          "lithium" = "lithium", 
+          "nickel" = "nickel"))
+)
+
+FigS13c <-
+  ggplot() +
+  geom_line(
+    data = filter(global_total_cum_res_prod, year >= 2021, year <= 2075),
+    aes(x = year, y = value, group = scenario, color = scenario, linetype = "Committed production reserves"), 
+    linewidth = 0.75
+  ) +
+  geom_line(
+    data = filter(global_res_avail_total , year >= 2021, year <= 2075),
+    aes(x = year, y = value, group = scenario, linetype = "Maximum production potential"), color = "black"
+  ) +
+  geom_hline(yintercept = 0, color = "black", linetype = 2) +
+  facet_grid(resource ~ scenario, scales = "free_y",
+             labeller = as_labeller(wrapped_labels)) +
+  scale_color_manual(name = "",
+                     values = c(SCENARIO_colors),
+                     labels = c(SCENARIO_labels))+
+  scale_linetype_manual(name = "",
+                        values = c("Committed production reserves" = "solid",
+                                   "Maximum production potential" = "dashed"))+
+  theme_bw() +
+  theme(
+    text = element_text(size = 16),
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 14),
+    strip.text = element_text(size = 16),
+    legend.position = "right",
+    legend.key.width = unit(1.5, "cm")
+  ) +
+  labs(y = "Mt", x = "", title="Committed production reserves (Mt)") +
+  guides(color = "none")
+
+
+
+
+# S13 COMBINED ------------------------------------------------------------
+
+
+
+FigS13 <- ((FigS13a | FigS13b) / FigS13c) +
+  plot_layout(guides = "collect")+ 
+  plot_annotation(tag_levels = "A")+
+  theme(
+    legend.position = "right"
+  )
+
+
+
+ggsave(paste0(PLOT_FOLDER,"FigS13.png", sep = ""),width=12, height=14, units="in")
+# FIGURE S14 COST SENSITIVITY CASES -------------------------------
+
+
+# FIGURE S14A ANNUAL PRODUCTION --------------------------------------------------
+
+
+SCENARIO_order <- c("01272026_UnlimitSupply_BR",
+                    "01272026_His_constrSupply_BR_noTC",
+                    "01272026_His_constrSupply_BR_SS_noTC",
+                    "09092026_His_constrSupply_BR_75_costs")
+
+
+mineral_inputs_tech <- getQuery(prj, "minerals inputs by tech") %>%
+  filter(input %!in% c("traded copper", "traded nickel", "traded lithium", "traded iron and steel", "iron and steel"),
+         sector %!in% c("traded copper", "traded nickel", "traded lithium", "traded iron and steel", "iron and steel"))
+
+global_sector_demand <- mineral_inputs_tech %>%
+  left_join(mineral_demand_tech_mapping, by = c("sector", "subsector", "technology")) %>%
+  group_by(Units, scenario, sector0, year, input) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  filter(year <= 2100) %>%
+  rename(sector = sector0) %>%
+  mutate(sector = factor(sector, levels = sector_levels))
+
+global_total_demand <- global_sector_demand %>%
+  group_by(scenario, input, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  mutate(scenario = factor(scenario, levels = SCENARIO_order)) %>%
+  mutate(input = gsub("regional ", "", input)) %>%
+  rename(resource = input) %>%
+  filter(resource %in% c("copper", "lithium", "nickel"))
+
+FigS14a <-
+  ggplot() +
+  geom_line(data = filter(global_total_demand, year >= 2021, year <= 2075,
+                          scenario %in% SCENARIO_order),
+            aes(x = year, y = value, group = scenario, color = scenario, linetype = scenario), linewidth = 1) +
+  theme_bw() +
+  facet_grid(resource~., scales = "free_y")+
+  theme(
+    text = element_text(size = 16),
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 14),
+    strip.text = element_text(size = 16),
+    legend.position = "right",
+    legend.key.width = unit(1.5, "cm")
+  ) +
+  geom_hline(yintercept = 0, color = "black", linetype = 2) +
+  scale_y_continuous(limits = c(0, NA))+
+  scale_color_manual(labels = SCENARIO_labels, name = "Scenario", values = SCENARIO_colors)+
+  scale_linetype_manual(labels = SCENARIO_labels, name = "Scenario", values = SCENARIO_lines)+
+  labs(y = "Mt/yr", x = "", title = "Annual production (Mt/yr)") +
+  guides(linetype = "none")
+
+
+# FIGURE S14B MINERAL PRICES -----------------------------------------------
+
+
+GloConsPriceUnconstr <- getQuery(prj, "regional prices (Mt)") %>%
+  filter(sector %in% c("regional copper", "regional lithium", "regional nickel")) %>%
+  select(-scenario, -value) %>%
+  mutate(value = case_when(sector == "regional copper" ~ 1.45,
+                           sector == "regional lithium" ~ 14.44,
+                           sector == "regional nickel" ~ 3.11)) %>%
+  mutate(sector = gsub("regional ", "", sector)) %>%
+  mutate(scenario = SCENARIO_ref_unconstrained) %>%
+  mutate(value = value*125.428/27.8,
+         Units = "2025$/kg") %>%
+  distinct()
+
+#Consumer price is the same across regions
+# "Regional price"
+# We can just query a single region to get the global price
+GloConsPrice <- getQuery(prj, "regional prices (Mt)") %>%
+  filter(sector %in% c("regional copper", "regional lithium", "regional nickel")) %>%
+  mutate(value = value*125.428/27.8,
+         Units = "2025$/kg") %>%
+  filter(scenario %in% SCENARIO_order) %>%
+  mutate(scenario = factor(scenario, levels = SCENARIO_order)) %>%
+  mutate(sector = gsub("regional ", "", sector)) %>%
+  bind_rows(GloConsPriceUnconstr)
+
+GloConsPriceRelDiff <- GloConsPrice %>%
+  filter(region == "USA") %>%
+  select(-region) %>%
+  rel_diff_from_scen(diff_scenarios = SCENARIO_order,
+                     ref_scenario = SCENARIO_ref_unconstrained,
+                     c("year", "sector")) %>%
+  mutate(lead_times = if_else(str_detect(scenario.diff, "shortLT"), "Short lead times", "Average lead times"))
+
+
+
+FigS14b <-
+  ggplot() +
+  geom_line(data = filter(GloConsPriceRelDiff,
+                          scenario.diff %in% SCENARIO_order,scenario.diff != SCENARIO_ref_unconstrained,
+                          year >= 2021 & year <= 2075),
+            aes(x = year, y = value, group = interaction(sector, scenario.diff), color = scenario.diff),linewidth = 0.75) +
+  geom_hline(yintercept = 1, color = "black", linetype = 2) +
+  scale_color_manual(name = "",
+                     values = c(SCENARIO_colors),
+                     labels = c(SCENARIO_labels))+
+  facet_grid(sector~., scales = "free_y") +
+  theme_bw() +
+  theme(
+    text = element_text(size = 16),
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 14),
+    strip.text = element_text(size = 16),
+    legend.position = "right",
+    legend.key.width = unit(1, "cm")
+  ) +
+  labs(x = "", y = "Relative change \n (1=Unconstrained supply)", title = "Mineral commodity prices") +
+  guides(color = "none", 
+         fill = "none",
+         linetype = "none")
+
+
+# FIGURE S14C COMMITTED PRODUCTION RESERVES----------------------------------------------
+
+# query gives available by grade, let's add up all
+res_avail <- getQuery(prj, "resource supply curves") %>%
+  filter(resource %in% c("copper", "lithium", "nickel")) %>%
+  group_by(Units, scenario, region, resource, subresource, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  ungroup()
+
+#combine across subresources
+res_avail_total <- res_avail %>%
+  separate(subresource, into = c(NA, "vintage"), sep = "_") %>%
+  filter(vintage == 2021 | year >= vintage) %>%
+  group_by(Units, scenario, region, resource, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  ungroup()
+
+#combine across regions
+global_res_avail_total <- res_avail_total %>%
+  filter(scenario %in% SCENARIO_order) %>%
+  group_by(Units, scenario, resource, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  mutate(input_avail = if_else(scenario == "09092026_His_constrSupply_BR_75_costs",
+                               "01272026_His_constrSupply_BR_noTC",
+                               scenario))
+
+
+res_cum_prod <- getQuery(prj, "resource cumulative production") %>%
+  filter(resource %in% c("copper", "lithium", "nickel"))
+
+
+global_total_cum_res_prod <- res_cum_prod %>%
+  filter(scenario %in% SCENARIO_order) %>%
+  group_by(Units, scenario, resource, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  ungroup() %>%
+  group_by(Units, scenario, resource) %>%
+  Fill_annual() %>%
+  mutate(input_avail = if_else(scenario == "09092026_His_constrSupply_BR_75_costs",
+                               "01272026_His_constrSupply_BR_noTC",
+                               scenario))
+
+# FIG S14C PLOT -----------------------------------------------------------
+
+wrapped_labels <- setNames(
+  stringr::str_wrap(c(SCENARIO_labels, 
+                      "copper" = "copper", 
+                      "lithium" = "lithium", 
+                      "nickel" = "nickel"), width = 20),
+  names(c(SCENARIO_labels, 
+          "copper" = "copper", 
+          "lithium" = "lithium", 
+          "nickel" = "nickel"))
+)
+
+FigS14c <-
+  ggplot() +
+  geom_line(
+    data = filter(global_total_cum_res_prod, year >= 2021, year <= 2075),
+    aes(x = year, y = value, group = scenario, color = scenario, linetype = "Committed production reserves"), 
+    linewidth = 0.75
+  ) +
+  geom_line(
+    data = filter(global_res_avail_total , year >= 2021, year <= 2075),
+    aes(x = year, y = value, group = scenario, linetype = "Maximum production potential"), color = "black"
+  ) +
+  geom_hline(yintercept = 0, color = "black", linetype = 2) +
+  facet_grid(resource ~ input_avail, scales = "free_y",
+             labeller = as_labeller(wrapped_labels)) +
+  scale_color_manual(name = "",
+                     values = c(SCENARIO_colors),
+                     labels = c(SCENARIO_labels))+
+  scale_linetype_manual(name = "",
+                        values = c("Committed production reserves" = "solid",
+                                   "Maximum production potential" = "dashed"))+
+  theme_bw() +
+  theme(
+    text = element_text(size = 16),
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 14),
+    strip.text = element_text(size = 16),
+    legend.position = "right",
+    legend.key.width = unit(1.5, "cm")
+  ) +
+  labs(y = "Mt", x = "", title="Committed production reserves (Mt)") +
+  guides(color = "none")
+
+
+
+
+# S14 COMBINED ------------------------------------------------------------
+
+
+
+FigS14 <- ((FigS14a | FigS14b) / FigS14c) +
+  plot_layout(guides = "collect")+ 
+  plot_annotation(tag_levels = "A")+
+  theme(
+    legend.position = "right"
+  )
+
+
+
+ggsave(paste0(PLOT_FOLDER,"FigS14.png", sep = ""),width=12, height=14, units="in")
+
+
+
+
+# FIGURE S15 SHORTER LEAD TIMES -------------------------------------------
+# FIGURE S15: GLOBAL SUPPLY-SIDE DYNAMICS ----------------------------------------------------------------
+
+
+# FIGURE S15A: GLOBAL MINERAL PRODUCTION (LINES) - UNCONSTRAINED AND CONSTRAINED --------
+SCENARIO_order <- c("01272026_UnlimitSupply_BR",
+                    "01272026_His_constrSupply_BR_noTC",
+                    "01272026_His_constrSupply_BR_shortLT_noTC",
+                    "09022026_His_constrSupply_even_shorterLT_BR")
+
+mineral_inputs_tech <- getQuery(prj, "minerals inputs by tech") %>%
+  filter(input %!in% c("traded copper", "traded nickel", "traded lithium", "traded iron and steel", "iron and steel"),
+         sector %!in% c("traded copper", "traded nickel", "traded lithium", "traded iron and steel", "iron and steel"))
+
+global_sector_demand <- mineral_inputs_tech %>%
+  left_join(mineral_demand_tech_mapping, by = c("sector", "subsector", "technology")) %>%
+  group_by(Units, scenario, sector0, year, input) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  filter(year <= 2100) %>%
+  rename(sector = sector0) %>%
+  mutate(sector = factor(sector, levels = sector_levels))
+
+global_total_demand <- global_sector_demand %>%
+  group_by(scenario, input, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  mutate(scenario = factor(scenario, levels = SCENARIO_order)) %>%
+  mutate(input = gsub("regional ", "", input)) %>%
+  rename(resource = input) %>%
+  filter(resource %in% c("copper", "lithium", "nickel")) %>%
+  filter(scenario %in% SCENARIO_order)
+
+
+
+figS15a <-
+  ggplot() +
+  geom_line(data = filter(global_total_demand, year >= 2021, year <= 2075,
+                          scenario %in% SCENARIO_order),
+            aes(x = year, y = value, group = scenario, color = scenario),  linewidth = 1) +
+  theme_bw() +
+  facet_grid(resource~., scales = "free_y")+
+  theme(
+    text = element_text(size = 16),
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 14),
+    strip.text = element_text(size = 16),
+    legend.position = "right",
+    legend.key.width = unit(1.5, "cm")
+  ) +
+  geom_hline(yintercept = 0, color = "black", linetype = 2) +
+  scale_y_continuous(limits = c(0, NA))+
+  scale_color_manual(labels = SCENARIO_labels, name = "Scenario", values = SCENARIO_colors)+
+  labs(y = "Mt/yr", x = "")
+
+
+
+# FIGURE S15B: GLOBAL MINERAL PRODUCTION BY STAGE (REFERENCE, SHORT LEAD TIMES) --------------------------------------------------------------------
+
+# calculate supply-demand gap
+global_total_demand_unconstrained <- global_total_demand %>%
+  filter(scenario == SCENARIO_ref_unconstrained)
+
+global_total_demand_diff <- global_total_demand %>%
+  filter(scenario %in% c(SCENARIO_constrained, "09022026_His_constrSupply_even_shorterLT_BR"),
+         scenario %in% SCENARIO_order) %>%
+  left_join(global_total_demand_unconstrained, by = c("resource", "year"),
+            suffix = c(".constr", ".unconstr")) %>%
+  mutate(value = value.unconstr - value.constr,
+         Units = "Mt", 
+         stage = "Production reduction from unconstrained supply") %>%
+  rename(scenario = scenario.constr) %>%
+  select(Units, scenario, resource, stage, year, value)
+
+
+res_prod_tech_vintage <- getQuery(prj, "resource production by tech and vintage") %>%
+  filter(resource %in% c("copper", "lithium", "nickel")) %>%
+  separate(technology, into = c("technology", "vintage"), sep = ",year=")
+
+# get mine stage data
+all_years <- sort(unique(res_prod_tech_vintage$year))
+
+global_res_prod_tech <- res_prod_tech_vintage %>%
+  separate(technology, into = c(NA, "technology"), sep = "_") %>%
+  group_by(Units, scenario, resource, technology, year) %>%
+  summarise(value = sum(value), .groups = "drop") %>%
+  group_by(Units, scenario, resource, technology) %>%
+  tidyr::complete(year = all_years, fill = list(value = 0)) %>%
+  group_by(Units, scenario, resource, technology) %>%
+  Fill_annual()
+
+global_res_prod_tech_stages <- global_res_prod_tech %>%
+  mutate(technology = as.numeric(technology)) %>%
+  left_join(stages_mapping, by = c("resource", "technology")) %>%
+  mutate(stage = if_else(scenario %in% SCENARIOS_shortLT, stage_shortLT, 
+                         if_else(scenario %in% SCENARIOS_shorterLT, stage_shorterLT, stage_average))) %>%
+  group_by(Units, scenario, resource, stage, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  ungroup() %>%
+  # add the supply demand gap 
+  bind_rows(global_total_demand_diff) %>%
+  mutate(stage = factor(stage, levels = c(mine_stages, "Production reduction from unconstrained supply")))
+
+
+
+figS15b <-
+  ggplot() +
+  geom_area(
+    data = filter(global_res_prod_tech_stages, scenario %in% SCENARIO_order,
+                  year >= 2021, year <= 2075),
+    aes(x = year, y = value, group = stage, fill = stage), alpha = 0.7,
+    stat = "identity", position = position_stack(reverse = TRUE),
+  ) +
+  geom_line(
+    data = filter(global_total_demand, scenario %in% c(SCENARIO_ref, SCENARIO_ref_shortLT, SCENARIOS_shorterLT),
+                  year >= 2021, year <= 2075),
+    aes(x = year, y = value, group = scenario, color = scenario), linewidth = 1
+  ) +
+  facet_grid(resource~scenario, scales = "free_y",
+             labeller = labeller(
+               scenario = as_labeller(SCENARIO_labels)
+             )) +
+  scale_fill_manual(
+    values = mine_stage_gap_colors,
+    name = "Reserve/resource stage in 2021"
+  ) +
+  geom_hline(yintercept = 0, color = "black", linetype = 2) +
+  #scale_linetype_manual(values = SCENARIO_lines,
+  #                      labels = SCENARIO_labels)+
+  scale_color_manual(values = SCENARIO_colors,
+                     labels = SCENARIO_labels)+
+  theme_bw() +
+  theme(
+    text = element_text(size = 16),
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 14),
+    strip.text = element_text(size = 16),
+    legend.position = "right",
+    legend.key.width = unit(1.5, "cm")
+  ) +
+  labs(y = "Mt/yr", x = "") + 
+  guides(linetype = "none",
+         color = "none")
+
+
+# FIGURE S15 combined -------------------------------------------------------
+
+FigS15ab <- (figS15a | figS15b) +
+  plot_layout(widths = c(1, 2),
+              guides = "collect")+ 
+  plot_annotation(tag_levels = "A")+
+  theme(
+    legend.position = "right"
+  )
+
+
+ggsave(paste0(PLOT_FOLDER,"FigS15.png", sep = ""),width=17, height=7, units="in")
+
+
+
+
+# FIGURE S16: COMBINATION INCREASED RECYCLING + HIGH EV DEMAND ------------
+SCENARIO_order <- c("01272026_His_constrSupply_BR_noTC",
+                    "01272026_His_constrSupply_EnR_noTC",
+                    "03192026_His_constrSupply_highDemand",
+                   "09022026_His_constrSupply_EnR_highDemand")
+
+mineral_inputs_tech <- getQuery(prj, "minerals inputs by tech") %>%
+  filter(input %!in% c("traded copper", "traded nickel", "traded lithium", "traded iron and steel", "iron and steel"),
+         sector %!in% c("traded copper", "traded nickel", "traded lithium", "traded iron and steel", "iron and steel"))
+
+global_sector_demand <- mineral_inputs_tech %>%
+  left_join(mineral_demand_tech_mapping, by = c("sector", "subsector", "technology")) %>%
+  group_by(Units, scenario, sector0, year, input) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  filter(year <= 2100) %>%
+  rename(sector = sector0) %>%
+  mutate(sector = factor(sector, levels = sector_levels))
+
+global_total_demand <- global_sector_demand %>%
+  group_by(scenario, input, year) %>%
+  dplyr::summarise(value = sum(value)) %>%
+  mutate(scenario = factor(scenario, levels = SCENARIO_order)) %>%
+  mutate(input = gsub("regional ", "", input)) %>%
+  rename(resource = input) %>%
+  filter(resource %in% c("copper", "lithium", "nickel")) %>%
+  filter(scenario %in% SCENARIO_order)
+
+
+
+figS16 <-
+  ggplot() +
+  geom_line(data = filter(global_total_demand, year >= 2021, year <= 2075,
+                          scenario %in% SCENARIO_order),
+            aes(x = year, y = value, group = scenario, color = scenario, linetype = scenario),  linewidth = 0.75) +
+  theme_bw() +
+  facet_wrap(~resource, scales = "free")+
+  theme(
+    text = element_text(size = 16),
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 14),
+    strip.text = element_text(size = 16),
+    legend.position = "right",
+    legend.key.width = unit(1.5, "cm")
+  ) +
+  geom_hline(yintercept = 0, color = "black", linetype = 2) +
+  scale_y_continuous(limits = c(0, NA))+
+  scale_color_manual(labels = SCENARIO_labels, name = "Scenario", values = SCENARIO_colors)+
+  scale_linetype_manual(labels = SCENARIO_labels, name = "Scenario", values = SCENARIO_lines)+
+  labs(y = "Mt/yr", x = "", title = "Annual production (Mt/yr)")
+
+ggsave(paste0(PLOT_FOLDER,"FigS16.png", sep = ""),width=15, height=4, units="in")
+
 
 
 # METHODOLOGY FIGURES ----------------------------------- --------------------------------------------------
 
-# FIGURES S14-16: GCAM32 REG SUPPLY CURVES ------------------------------------------------
+# FIGURES S21-23: GCAM32 REG SUPPLY CURVES ------------------------------------------------
 
 
 #Incremental supply curve
@@ -4501,6 +6015,46 @@ Fig1b_res_supply_curve_incr <- Fig1b_res_supply_curve_origin %>%
          Units.cost = "2025$/tonne",
          Units.cum_Q = "Mt") %>%
   mutate(year = as.integer(year))
+
+# regional cost statistics
+res_supply_curve_costs <- Fig1b_res_supply_curve_incr %>%
+  ungroup() %>%
+  filter(year == 2021, scenario %in% SCENARIO_ref,
+         grade != "grade origin") %>%
+  select(region, resource, grade, cum_value.Q, value.cost) %>%
+  distinct() %>%
+  separate("grade", into = c(NA, "grade"), sep = " ") %>%
+  mutate(grade = as.numeric(grade)) %>%
+  group_by(resource, region) %>%
+  # remove the final grade in each mineral/region - this had no Q
+  filter(grade != max(grade)) %>%
+  # remove the final grade in each mineral/region - this is the 100th percentile value
+  filter(grade != max(grade)) %>%
+  # pick the median grade for each
+  filter(grade == median(grade))
+
+library(Hmisc) 
+perturbation_w <- res_supply_curve_costs %>%
+  group_by(resource) %>%
+  summarise(
+    n_regions = n_distinct(region),
+    q25 = wtd.quantile(value.cost, weights = cum_value.Q, probs = 0.25),
+    med = wtd.quantile(value.cost, weights = cum_value.Q, probs = 0.50),
+    q75 = wtd.quantile(value.cost, weights = cum_value.Q, probs = 0.75),
+    p   = (q75 - q25) / med,        # weighted robust % spread
+    .groups = "drop"
+  )
+
+perturbation <- res_supply_curve_costs %>%
+  group_by(resource) %>%
+  summarise(
+    n_regions = n_distinct(region),
+    q25 = quantile(value.cost, 0.25, na.rm = TRUE),
+    med = median(value.cost,        na.rm = TRUE),
+    q75 = quantile(value.cost, 0.75, na.rm = TRUE),
+    p   = (q75 - q25) / med,        # <-- robust % spread (your shift)
+    .groups = "drop"
+  )
 
 ggplot() +
   geom_line(data = filter(Fig1b_res_supply_curve_incr, scenario == SCENARIO_ref, resource == "copper",
@@ -4519,7 +6073,7 @@ ggplot() +
   scale_y_continuous(limits = c(0,NA))+
   scale_x_continuous(limits = c(0,NA))+
   labs(y = "2025$/t Cu", x = "Mt", title = "GCAM32 copper supply curves")
-ggsave(paste0(PLOT_FOLDER,"FigS14.png", sep = ""),width=17, height=10, units="in")
+ggsave(paste0(PLOT_FOLDER,"FigS21.png", sep = ""),width=17, height=10, units="in")
 
 ggplot() +
   geom_line(data = filter(Fig1b_res_supply_curve_incr, scenario == SCENARIO_ref, resource == "lithium",
@@ -4538,7 +6092,7 @@ ggplot() +
   scale_y_continuous(limits = c(0,NA))+
   scale_x_continuous(limits = c(0,NA))+
   labs(y = "2025$/t LCE", x = "Mt", title = "GCAM32 lithium supply curves")
-ggsave(paste0(PLOT_FOLDER,"FigS15.png", sep = ""),width=17, height=10, units="in")
+ggsave(paste0(PLOT_FOLDER,"FigS22.png", sep = ""),width=17, height=10, units="in")
 
 
 ggplot() +
@@ -4558,10 +6112,10 @@ ggplot() +
   scale_y_continuous(limits = c(0,NA))+
   scale_x_continuous(limits = c(0,NA))+
   labs(y = "2025$/t Ni", x = "Mt", title = "GCAM32 nickel supply curves")
-ggsave(paste0(PLOT_FOLDER,"FigS16.png", sep = ""),width=17, height=10, units="in")
+ggsave(paste0(PLOT_FOLDER,"FigS23.png", sep = ""),width=17, height=10, units="in")
 
 
-# FIGURE S17: RELATIVE SUBSTITUTABILITY -----------------------------------------------
+# FIGURE S24: RELATIVE SUBSTITUTABILITY -----------------------------------------------
 
 SCENARIO_order <- c("01272026_UnlimitSupply_BR",
                     "01272026_UnlimitSupply_EnR",
@@ -4625,6 +6179,6 @@ p0 <-
     legend.key.width = unit(1, "cm")
   ) +
   labs(y = "% (Reference - Unconstrained)", x = "", title = "Reductions in mineral consumption by sector")
-  ggsave(paste0(PLOT_FOLDER,"FigS17.png", sep = ""),width=12, height=5, units="in")
+  ggsave(paste0(PLOT_FOLDER,"FigS24.png", sep = ""),width=12, height=5, units="in")
 
 
