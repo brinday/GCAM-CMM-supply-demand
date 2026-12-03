@@ -5107,6 +5107,7 @@ FigS11a <-
     values = elec_tech_colors,
     name = "Technology"
   ) +
+  scale_y_continuous(limits = c(0,600))+
   theme_bw() +
   theme(
     text = element_text(size = 16),
@@ -5115,10 +5116,34 @@ FigS11a <-
     legend.position = "none",
     legend.key.width = unit(1.5, "cm")
   ) +
-  labs(y = "EJ", x = "", title = "Electricity generation") 
-
+  labs(y = "EJ", x = "", title = "Electricity generation \nUnconstrained supply") 
 
 FigS11b <-
+  ggplot() +
+  geom_bar(
+    data = filter(ElecGenSubsector, scenario %in% c(SCENARIO_ref),
+                  year >= 2021, year <= 2075),
+    aes(x = year, y = value, group = technology0, fill = technology0), alpha = 0.7,
+    stat = "identity", position = position_stack(reverse = FALSE),
+  ) +
+  geom_hline(yintercept = 0, color = "black", linetype = 2) +
+  scale_fill_manual(
+    values = elec_tech_colors,
+    name = "Technology"
+  ) +
+  scale_y_continuous(limits = c(0,600))+
+  theme_bw() +
+  theme(
+    text = element_text(size = 16),
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 14),
+    strip.text = element_text(size = 16),
+    legend.position = "none",
+    legend.key.width = unit(1.5, "cm")
+  ) +
+  labs(y = "EJ", x = "", title = "Electricity generation \nReference") 
+
+
+FigS11c <-
   ggplot() +
   geom_bar(
     data = filter(diff_ElecGenSubsector, scenario.diff %in% c(SCENARIO_ref),
@@ -5139,7 +5164,7 @@ FigS11b <-
     legend.position = "right",
     legend.key.width = unit(1.5, "cm")
   ) +
-  labs(y = "EJ \n (Reference-Unconstrained supply)", x = "", title = "Electricity generation") 
+  labs(y = "EJ \n (Reference-Unconstrained supply)", x = "", title = "Electricity generation\nDiff. Reference - Unconstrained Supply") 
 
 
 
@@ -5174,7 +5199,7 @@ diff_TrnServTech <- bind_rows(diff_TrnServTech_1,
                               diff_TrnServTech_2,
                               diff_TrnServTech_3)
 
-FigS11c <-
+FigS11d <-
   ggplot() +
   geom_bar(
     data = filter(TrnServTech, subsector_agg == "4-Wheel LDV", scenario %in% c(SCENARIO_ref_unconstrained),
@@ -5187,6 +5212,7 @@ FigS11c <-
     values = trn_tech_colors,
     name = "Technology"
   ) +
+  scale_y_continuous(limits = c(0,100))+
   theme_bw() +
   theme(
     text = element_text(size = 16),
@@ -5195,11 +5221,35 @@ FigS11c <-
     legend.position = "none",
     legend.key.width = unit(1.5, "cm")
   ) +
-  labs(y = "trillion pass-km", x = "", title = "4W LDV service output") 
+  labs(y = "trillion pass-km", x = "", title = "4W LDV service output \nUnconstrained supply") 
+
+FigS11e <-
+  ggplot() +
+  geom_bar(
+    data = filter(TrnServTech, subsector_agg == "4-Wheel LDV", scenario %in% c(SCENARIO_ref_unconstrained),
+                  year >= 2021, year <= 2075),
+    aes(x = year, y = value/(10^6), group = technology_agg, fill = technology_agg), alpha = 0.7,
+    stat = "identity", position = position_stack(reverse = FALSE),
+  ) +
+  geom_hline(yintercept = 0, color = "black", linetype = 2) +
+  scale_fill_manual(
+    values = trn_tech_colors,
+    name = "Technology"
+  ) +
+  scale_y_continuous(limits = c(0,100))+
+  theme_bw() +
+  theme(
+    text = element_text(size = 16),
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 14),
+    strip.text = element_text(size = 16),
+    legend.position = "none",
+    legend.key.width = unit(1.5, "cm")
+  ) +
+  labs(y = "trillion pass-km", x = "", title = "4W LDV service output \nReference") 
 
 
 
-FigS11d <-
+FigS11f <-
   ggplot() +
   geom_bar(
     data = filter(diff_TrnServTech, subsector_agg == "4-Wheel LDV", scenario.diff %in% c(SCENARIO_ref),
@@ -5220,22 +5270,21 @@ FigS11d <-
     legend.position = "right",
     legend.key.width = unit(1.5, "cm")
   ) +
-  labs(y = "trillion pass-km \n (Reference-Unconstrained supply)", x = "", title = "4W LDV service output") 
+  labs(y = "trillion pass-km \n (Reference-Unconstrained supply)", x = "", title = "4W LDV service output\nDiff. Reference - Unconstrained Supply") 
 
 
 
 # FIGURE S11 COMBINED -----------------------------------------------------
 
-FigS11 <- (FigS11a + FigS11b ) / (FigS11c + FigS11d) + 
+FigS11 <- (FigS11a + FigS11b + FigS11c) / (FigS11d + FigS11e + FigS11f) + 
   plot_layout(
-    widths = c(1,1),
-    heights = c(1,1)
+    widths = c(1,1,1)
   )+
   plot_annotation(tag_levels = "A")
 
 
 
-ggsave(paste0(PLOT_FOLDER,"FigS11.png", sep = ""),width=15, height=12, units="in")
+ggsave(paste0(PLOT_FOLDER,"FigS11.png", sep = ""),width=20, height=12, units="in")
 
 
 
